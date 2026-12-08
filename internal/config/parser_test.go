@@ -186,6 +186,52 @@ func TestParser(t *testing.T) {
 		require.ElementsMatch(t, []string{"a", "b", "c"}, keys)
 	})
 
+	t.Run("Should parse advanced search settings", func(t *testing.T) {
+		cwd := Testwd(t)
+		parsed, err := ParseConfig(Location{
+			ConfigFlag:       path.Join(cwd, "testdata/advanced-search-config.yml"),
+			SkipGlobalConfig: true,
+		})
+		testutils.AssertNoError(t, err)
+
+		require.True(t, parsed.Defaults.AdvancedSearch)
+		require.Len(t, parsed.PRSections, 2)
+		require.Nil(t, parsed.PRSections[0].AdvancedSearch)
+		require.NotNil(t, parsed.PRSections[1].AdvancedSearch)
+		require.False(t, *parsed.PRSections[1].AdvancedSearch)
+		require.Len(t, parsed.IssuesSections, 1)
+		require.NotNil(t, parsed.IssuesSections[0].AdvancedSearch)
+		require.True(t, *parsed.IssuesSections[0].AdvancedSearch)
+
+		defaults := parsed.Defaults
+		require.True(t, parsed.PRSections[0].ToSectionConfig().UseAdvancedSearch(defaults))
+		require.False(t, parsed.PRSections[1].ToSectionConfig().UseAdvancedSearch(defaults))
+		require.True(t, parsed.IssuesSections[0].ToSectionConfig().UseAdvancedSearch(defaults))
+	})
+
+	t.Run("Should not use advanced search by default", func(t *testing.T) {
+		dir, err := os.MkdirTemp("", "config")
+		testutils.AssertNoError(t, err)
+		defer os.RemoveAll(dir)
+
+		configPath := path.Join(dir, "config.yml")
+		err = os.WriteFile(
+			configPath,
+			[]byte("prSections:\n  - title: Mine\n    filters: author:@me\n"),
+			0o600,
+		)
+		testutils.AssertNoError(t, err)
+
+		parsed, err := ParseConfig(Location{
+			ConfigFlag:       configPath,
+			SkipGlobalConfig: true,
+		})
+		testutils.AssertNoError(t, err)
+
+		require.False(t, parsed.Defaults.AdvancedSearch)
+		require.False(t, parsed.PRSections[0].ToSectionConfig().UseAdvancedSearch(parsed.Defaults))
+	})
+
 	t.Run("Should accept ANSI color indices in theme", func(t *testing.T) {
 		cwd := Testwd(t)
 		parsed, err := ParseConfig(Location{

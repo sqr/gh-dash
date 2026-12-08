@@ -99,6 +99,13 @@ export function GET() {
           type: "string",
           default: "LGTM",
         },
+        advancedSearch: {
+          title: "Advanced Search",
+          description:
+            "Use GitHub's advanced search, which supports AND, OR and parentheses in filters, for PR and issue sections. Sections can override this.",
+          type: "boolean",
+          default: false,
+        },
       },
     }),
   );

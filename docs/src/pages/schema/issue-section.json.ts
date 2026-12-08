@@ -26,6 +26,12 @@ export function GET() {
           type: "integer",
           minimum: 1,
         },
+        advancedSearch: {
+          title: "Issue Advanced Search",
+          description:
+            "Use GitHub's advanced search, which supports AND, OR and parentheses in filters. Overrides defaults.advancedSearch.",
+          type: "boolean",
+        },
       },
     }),
   );
