@@ -21,7 +21,6 @@ import (
 	zone "github.com/lrstanley/bubblezone/v2"
 
 	gitm "github.com/aymanbagabas/git-module"
-	"github.com/dlvhdr/gh-dash/v4/internal/browser"
 	"github.com/dlvhdr/gh-dash/v4/internal/config"
 	"github.com/dlvhdr/gh-dash/v4/internal/data"
 	"github.com/dlvhdr/gh-dash/v4/internal/git"
@@ -874,17 +873,6 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.MouseClickMsg:
 		if msg.Button != tea.MouseLeft {
 			return m, nil
-		}
-		if zone.Get("donate").InBounds(msg) {
-			log.Info("Donate clicked", "msg", msg)
-			openCmd := func() tea.Msg {
-				err := browser.Open("https://github.com/sponsors/dlvhdr")
-				if err != nil {
-					return constants.ErrMsg{Err: err}
-				}
-				return nil
-			}
-			cmds = append(cmds, openCmd)
 		}
 
 	case tea.WindowSizeMsg:
