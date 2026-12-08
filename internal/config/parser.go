@@ -80,25 +80,28 @@ const (
 )
 
 type SectionConfig struct {
-	Title   string
-	Filters string
-	Limit   *int      `yaml:"limit,omitempty"`
-	Type    *ViewType `yaml:"type,omitempty"`
+	Title          string
+	Filters        string
+	Limit          *int      `yaml:"limit,omitempty"`
+	Type           *ViewType `yaml:"type,omitempty"`
+	AdvancedSearch *bool     `yaml:"advancedSearch,omitempty"`
 }
 
 type PrsSectionConfig struct {
-	Title   string
-	Filters string
-	Limit   *int            `yaml:"limit,omitempty"`
-	Layout  PrsLayoutConfig `yaml:"layout,omitempty"`
-	Type    *ViewType       `yaml:"type,omitempty"`
+	Title          string
+	Filters        string
+	Limit          *int            `yaml:"limit,omitempty"`
+	Layout         PrsLayoutConfig `yaml:"layout,omitempty"`
+	Type           *ViewType       `yaml:"type,omitempty"`
+	AdvancedSearch *bool           `yaml:"advancedSearch,omitempty"`
 }
 
 type IssuesSectionConfig struct {
-	Title   string
-	Filters string
-	Limit   *int               `yaml:"limit,omitempty"`
-	Layout  IssuesLayoutConfig `yaml:"layout,omitempty"`
+	Title          string
+	Filters        string
+	Limit          *int               `yaml:"limit,omitempty"`
+	Layout         IssuesLayoutConfig `yaml:"layout,omitempty"`
+	AdvancedSearch *bool              `yaml:"advancedSearch,omitempty"`
 }
 
 type NotificationsSectionConfig struct {
@@ -196,6 +199,7 @@ type Defaults struct {
 	Layout                 LayoutConfig  `yaml:"layout,omitempty"`
 	RefetchIntervalMinutes int           `yaml:"refetchIntervalMinutes,omitempty"`
 	DateFormat             string        `yaml:"dateFormat,omitempty"`
+	AdvancedSearch         bool          `yaml:"advancedSearch,omitempty"`
 }
 
 type RepoConfig struct {

@@ -498,8 +498,8 @@ func (e EnrichedPullRequestData) ToPullRequestData() PullRequestData {
 	}
 }
 
-func makePullRequestsQuery(query string) string {
-	return fmt.Sprintf("is:pr archived:false %s sort:updated", query)
+func makePullRequestsQuery(query string, advancedSearch bool) string {
+	return makeSearchQuery("is:pr archived:false", query, advancedSearch)
 }
 
 type PullRequestsResponse struct {
@@ -530,7 +530,12 @@ func IsEnrichmentCacheCleared() bool {
 	return cachedClient == nil
 }
 
-func FetchPullRequests(query string, limit int, pageInfo *PageInfo) (PullRequestsResponse, error) {
+func FetchPullRequests(
+	query string,
+	limit int,
+	pageInfo *PageInfo,
+	advancedSearch bool,
+) (PullRequestsResponse, error) {
 	var err error
 	if client == nil {
 		if config.IsFeatureEnabled(config.FF_MOCK_DATA) {
@@ -565,18 +570,25 @@ func FetchPullRequests(query string, limit int, pageInfo *PageInfo) (PullRequest
 			}
 			IssueCount int
 			PageInfo   PageInfo
-		} `graphql:"search(type: ISSUE, first: $limit, after: $endCursor, query: $query)"`
+		} `graphql:"search(type: $searchType, first: $limit, after: $endCursor, query: $query)"`
 	}
 	var endCursor *string
 	if pageInfo != nil {
 		endCursor = &pageInfo.EndCursor
 	}
 	variables := map[string]any{
-		"query":     graphql.String(makePullRequestsQuery(query)),
-		"limit":     graphql.Int(limit),
-		"endCursor": (*graphql.String)(endCursor),
+		"query":      graphql.String(makePullRequestsQuery(query, advancedSearch)),
+		"searchType": getSearchType(advancedSearch),
+		"limit":      graphql.Int(limit),
+		"endCursor":  (*graphql.String)(endCursor),
 	}
-	log.Debug("Fetching PRs", "query", query, "limit", limit, "endCursor", endCursor)
+	log.Debug(
+		"Fetching PRs",
+		"query", query,
+		"limit", limit,
+		"endCursor", endCursor,
+		"advancedSearch", advancedSearch,
+	)
 	err = client.Query("SearchPullRequests", &queryResult, variables)
 	if err != nil {
 		return PullRequestsResponse{}, err

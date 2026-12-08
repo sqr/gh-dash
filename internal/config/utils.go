@@ -30,18 +30,20 @@ func (cfg Config) GetFullScreenDiffPagerEnv() []string {
 
 func (cfg PrsSectionConfig) ToSectionConfig() SectionConfig {
 	return SectionConfig{
-		Title:   cfg.Title,
-		Filters: cfg.Filters,
-		Limit:   cfg.Limit,
-		Type:    cfg.Type,
+		Title:          cfg.Title,
+		Filters:        cfg.Filters,
+		Limit:          cfg.Limit,
+		Type:           cfg.Type,
+		AdvancedSearch: cfg.AdvancedSearch,
 	}
 }
 
 func (cfg IssuesSectionConfig) ToSectionConfig() SectionConfig {
 	return SectionConfig{
-		Title:   cfg.Title,
-		Filters: cfg.Filters,
-		Limit:   cfg.Limit,
+		Title:          cfg.Title,
+		Filters:        cfg.Filters,
+		Limit:          cfg.Limit,
+		AdvancedSearch: cfg.AdvancedSearch,
 	}
 }
 
@@ -51,6 +53,15 @@ func (cfg NotificationsSectionConfig) ToSectionConfig() SectionConfig {
 		Filters: cfg.Filters,
 		Limit:   cfg.Limit,
 	}
+}
+
+// UseAdvancedSearch reports whether the section should be searched with
+// GitHub's advanced search. A section's own setting wins over the default.
+func (cfg SectionConfig) UseAdvancedSearch(defaults Defaults) bool {
+	if cfg.AdvancedSearch != nil {
+		return *cfg.AdvancedSearch
+	}
+	return defaults.AdvancedSearch
 }
 
 func MergeColumnConfigs(defaultCfg, sectionCfg ColumnConfig) ColumnConfig {

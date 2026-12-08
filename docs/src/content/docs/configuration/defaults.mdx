@@ -226,6 +226,24 @@ You may need to adjust the layout column width depending on your format.
 
 [go time format]: https://pkg.go.dev/time#pkg-constants
 
+### Advanced Search (`advancedSearch`)
+
+| Type    | Default |
+| :------ | :-----: |
+| Boolean |  false  |
+
+This setting defines whether PR and issue sections use GitHub's [advanced search], which
+supports `AND`, `OR` and parentheses in [`filters`]. You can override it for a single section
+with that section's `advancedSearch` setting.
+
+It's off by default because advanced search reads some filters differently. For example,
+multiple `repo:` filters match PRs from any of the repos with the classic search but PRs from
+all of them with advanced search. See [Advanced Search] for details.
+
+[advanced search]: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests#building-advanced-filters-for-issues
+[`filters`]: /configuration/pr-section/#pr-filters-filters
+[Advanced Search]: /configuration/searching/#advanced-search
+
 ### Default View (`view`)
 
 | Type   |              Options              | Default |
