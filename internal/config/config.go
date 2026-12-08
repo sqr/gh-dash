@@ -78,25 +78,28 @@ const (
 )
 
 type SectionConfig struct {
-	Title   string
-	Filters string
-	Limit   *int      `yaml:"limit,omitempty"`
-	Type    *ViewType `yaml:"type,omitempty"`
+	Title          string
+	Filters        string
+	Limit          *int      `yaml:"limit,omitempty"`
+	Type           *ViewType `yaml:"type,omitempty"`
+	AdvancedSearch *bool     `yaml:"advancedSearch,omitempty"`
 }
 
 type PrsSectionConfig struct {
-	Title   string
-	Filters string
-	Limit   *int            `yaml:"limit,omitempty"`
-	Layout  PrsLayoutConfig `yaml:"layout,omitempty"`
-	Type    *ViewType       `yaml:"type,omitempty"`
+	Title          string
+	Filters        string
+	Limit          *int            `yaml:"limit,omitempty"`
+	Layout         PrsLayoutConfig `yaml:"layout,omitempty"`
+	Type           *ViewType       `yaml:"type,omitempty"`
+	AdvancedSearch *bool           `yaml:"advancedSearch,omitempty"`
 }
 
 type IssuesSectionConfig struct {
-	Title   string
-	Filters string
-	Limit   *int               `yaml:"limit,omitempty"`
-	Layout  IssuesLayoutConfig `yaml:"layout,omitempty"`
+	Title          string
+	Filters        string
+	Limit          *int               `yaml:"limit,omitempty"`
+	Layout         IssuesLayoutConfig `yaml:"layout,omitempty"`
+	AdvancedSearch *bool              `yaml:"advancedSearch,omitempty"`
 }
 
 type NotificationsSectionConfig struct {
@@ -195,6 +198,7 @@ type Defaults struct {
 	Layout                 LayoutConfig  `yaml:"layout,omitempty"`
 	RefetchIntervalMinutes int           `yaml:"refetchIntervalMinutes,omitempty"`
 	DateFormat             string        `yaml:"dateFormat,omitempty"`
+	AdvancedSearch         bool          `yaml:"advancedSearch,omitempty"`
 }
 
 type RepoConfig struct {
@@ -925,18 +929,20 @@ func (cfg Config) GetFullScreenDiffPagerEnv() []string {
 
 func (cfg PrsSectionConfig) ToSectionConfig() SectionConfig {
 	return SectionConfig{
-		Title:   cfg.Title,
-		Filters: cfg.Filters,
-		Limit:   cfg.Limit,
-		Type:    cfg.Type,
+		Title:          cfg.Title,
+		Filters:        cfg.Filters,
+		Limit:          cfg.Limit,
+		Type:           cfg.Type,
+		AdvancedSearch: cfg.AdvancedSearch,
 	}
 }
 
 func (cfg IssuesSectionConfig) ToSectionConfig() SectionConfig {
 	return SectionConfig{
-		Title:   cfg.Title,
-		Filters: cfg.Filters,
-		Limit:   cfg.Limit,
+		Title:          cfg.Title,
+		Filters:        cfg.Filters,
+		Limit:          cfg.Limit,
+		AdvancedSearch: cfg.AdvancedSearch,
 	}
 }
 
@@ -946,6 +952,15 @@ func (cfg NotificationsSectionConfig) ToSectionConfig() SectionConfig {
 		Filters: cfg.Filters,
 		Limit:   cfg.Limit,
 	}
+}
+
+// UseAdvancedSearch reports whether the section should be searched with
+// GitHub's advanced search. A section's own setting wins over the default.
+func (cfg SectionConfig) UseAdvancedSearch(defaults Defaults) bool {
+	if cfg.AdvancedSearch != nil {
+		return *cfg.AdvancedSearch
+	}
+	return defaults.AdvancedSearch
 }
 
 func MergeColumnConfigs(defaultCfg, sectionCfg ColumnConfig) ColumnConfig {

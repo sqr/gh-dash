@@ -32,6 +32,35 @@ filter per line.
 
 For more information about writing filters for searching GitHub, see [Searching issues and pull requests][02].
 
+## Advanced Search
+
+GitHub's [advanced search][03] lets you combine filters with `AND`, `OR` and parentheses. It's
+off by default. Turn it on for every PR and issue section with `defaults.advancedSearch`, or for
+a single section with that section's `advancedSearch` setting. A section's setting wins over the
+default, so you can also turn it off for one section.
+
+```yaml
+defaults:
+  advancedSearch: true
+
+prSections:
+  - title: Mine
+    filters: is:open (author:@me OR assignee:@me)
+  - title: Several orgs
+    advancedSearch: false
+    filters: is:open org:my-org org:other-org
+```
+
+The setting also applies to queries you type in a section's search bar.
+
+The dashboard wraps your filters in parentheses before adding its own `is:pr` or `is:issue`
+and `archived:false` filters, so a top-level `OR` can't bring in results those filters exclude.
+
+Advanced search reads some filters differently from the classic search, which is why it's
+opt-in. For example, `repo:cli/cli repo:cli/go-gh` matches PRs in either repo with the classic
+search, but only PRs in both repos (so none) with advanced search. Use `OR` to match any of them:
+`(repo:cli/cli OR repo:cli/go-gh)`.
+
 ## Search Templates
 
 In addition to GitHub's filters, gh-dash adds templating functions.
@@ -93,3 +122,4 @@ press Enter. The Smart Filtering state automatically syncs to match your edit â€
 
 [01]: https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests
 [02]: https://docs.github.com/en/search-github/getting-started-with-searching-on-github/understanding-the-search-syntax
+[03]: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests#building-advanced-filters-for-issues

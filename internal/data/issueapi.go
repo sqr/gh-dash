@@ -132,11 +132,16 @@ func (data IssueData) GetCreatedAt() time.Time {
 	return data.CreatedAt
 }
 
-func makeIssuesQuery(query string) string {
-	return fmt.Sprintf("is:issue archived:false %s sort:updated", query)
+func makeIssuesQuery(query string, advancedSearch bool) string {
+	return makeSearchQuery("is:issue archived:false", query, advancedSearch)
 }
 
-func FetchIssues(query string, limit int, pageInfo *PageInfo) (IssuesResponse, error) {
+func FetchIssues(
+	query string,
+	limit int,
+	pageInfo *PageInfo,
+	advancedSearch bool,
+) (IssuesResponse, error) {
 	var err error
 	if client == nil {
 		client, err = gh.DefaultGraphQLClient()
@@ -153,18 +158,25 @@ func FetchIssues(query string, limit int, pageInfo *PageInfo) (IssuesResponse, e
 			}
 			IssueCount int
 			PageInfo   PageInfo
-		} `graphql:"search(type: ISSUE, first: $limit, after: $endCursor, query: $query)"`
+		} `graphql:"search(type: $searchType, first: $limit, after: $endCursor, query: $query)"`
 	}
 	var endCursor *string
 	if pageInfo != nil {
 		endCursor = &pageInfo.EndCursor
 	}
 	variables := map[string]any{
-		"query":     graphql.String(makeIssuesQuery(query)),
-		"limit":     graphql.Int(limit),
-		"endCursor": (*graphql.String)(endCursor),
+		"query":      graphql.String(makeIssuesQuery(query, advancedSearch)),
+		"searchType": getSearchType(advancedSearch),
+		"limit":      graphql.Int(limit),
+		"endCursor":  (*graphql.String)(endCursor),
 	}
-	log.Debug("Fetching issues", "query", query, "limit", limit, "endCursor", endCursor)
+	log.Debug(
+		"Fetching issues",
+		"query", query,
+		"limit", limit,
+		"endCursor", endCursor,
+		"advancedSearch", advancedSearch,
+	)
 	err = client.Query("SearchIssues", &queryResult, variables)
 	if err != nil {
 		return IssuesResponse{}, err

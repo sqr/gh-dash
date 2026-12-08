@@ -1,0 +1,12 @@
+defaults:
+  advancedSearch: true
+prSections:
+  - title: Inherits default
+    filters: org:cli (author:@me OR assignee:@me)
+  - title: Opts out
+    filters: user:dlvhdr user:charmbracelet
+    advancedSearch: false
+issuesSections:
+  - title: Opts in
+    filters: is:open (label:bug OR label:enhancement)
+    advancedSearch: true
