@@ -35,6 +35,9 @@ func (cfg PrsSectionConfig) ToSectionConfig() SectionConfig {
 		Limit:          cfg.Limit,
 		Type:           cfg.Type,
 		AdvancedSearch: cfg.AdvancedSearch,
+
+		Watch:               cfg.Watch,
+		WatchRequireGreenCi: cfg.WatchRequireGreenCi,
 	}
 }
 
@@ -62,6 +65,25 @@ func (cfg SectionConfig) UseAdvancedSearch(defaults Defaults) bool {
 		return *cfg.AdvancedSearch
 	}
 	return defaults.AdvancedSearch
+}
+
+// UseWatch reports whether the section should be watched for new PRs. A
+// section's own setting wins over the default.
+func (cfg SectionConfig) UseWatch(defaults Defaults) bool {
+	if cfg.Watch != nil {
+		return *cfg.Watch
+	}
+	return defaults.Watch
+}
+
+// UseWatchRequireGreenCi reports whether a watched section should wait for a
+// new PR's checks to pass before reporting it. A section's own setting wins
+// over the default.
+func (cfg SectionConfig) UseWatchRequireGreenCi(defaults Defaults) bool {
+	if cfg.WatchRequireGreenCi != nil {
+		return *cfg.WatchRequireGreenCi
+	}
+	return defaults.WatchRequireGreenCi
 }
 
 func MergeColumnConfigs(defaultCfg, sectionCfg ColumnConfig) ColumnConfig {

@@ -530,35 +530,43 @@ func IsEnrichmentCacheCleared() bool {
 	return cachedClient == nil
 }
 
+// ensureSearchClient creates the shared GraphQL client used for PR searches
+// if it doesn't exist yet.
+func ensureSearchClient() error {
+	if client != nil {
+		return nil
+	}
+
+	var err error
+	if config.IsFeatureEnabled(config.FF_MOCK_DATA) {
+		log.Info("using mock data", "server", "https://localhost:3000")
+		http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{
+			InsecureSkipVerify: true,
+		}
+		client, err = gh.NewGraphQLClient(
+			gh.ClientOptions{Host: "localhost:3000", AuthToken: "fake-token"},
+		)
+	} else {
+		level := os.Getenv("LOG_LEVEL")
+		opts := gh.ClientOptions{}
+		if level == "debug" {
+			logger := NewHTTPLogger(0)
+			opts.Log = &logger
+			opts.LogVerboseHTTP = true
+			opts.LogColorize = true
+		}
+		client, err = gh.NewGraphQLClient(opts)
+	}
+	return err
+}
+
 func FetchPullRequests(
 	query string,
 	limit int,
 	pageInfo *PageInfo,
 	advancedSearch bool,
 ) (PullRequestsResponse, error) {
-	var err error
-	if client == nil {
-		if config.IsFeatureEnabled(config.FF_MOCK_DATA) {
-			log.Info("using mock data", "server", "https://localhost:3000")
-			http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{
-				InsecureSkipVerify: true,
-			}
-			client, err = gh.NewGraphQLClient(
-				gh.ClientOptions{Host: "localhost:3000", AuthToken: "fake-token"},
-			)
-		} else {
-			level := os.Getenv("LOG_LEVEL")
-			opts := gh.ClientOptions{}
-			if level == "debug" {
-				logger := NewHTTPLogger(0)
-				opts.Log = &logger
-				opts.LogVerboseHTTP = true
-				opts.LogColorize = true
-			}
-			client, err = gh.NewGraphQLClient(opts)
-		}
-	}
-
+	err := ensureSearchClient()
 	if err != nil {
 		return PullRequestsResponse{}, err
 	}

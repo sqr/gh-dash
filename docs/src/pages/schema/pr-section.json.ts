@@ -35,6 +35,18 @@ export function GET() {
             "Use GitHub's advanced search, which supports AND, OR and parentheses in filters. Overrides defaults.advancedSearch.",
           type: "boolean",
         },
+        watch: {
+          title: "Watch for New PRs",
+          description:
+            "Check the section for new PRs in the background and report a blocked status to the terminal when one shows up. Overrides defaults.watch.",
+          type: "boolean",
+        },
+        watchRequireGreenCi: {
+          title: "Watch Only Green PRs",
+          description:
+            "Only report a new PR once the checks on its latest commit have passed. Overrides defaults.watchRequireGreenCi.",
+          type: "boolean",
+        },
       },
     }),
   );
