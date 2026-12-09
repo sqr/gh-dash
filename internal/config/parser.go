@@ -85,6 +85,9 @@ type SectionConfig struct {
 	Limit          *int      `yaml:"limit,omitempty"`
 	Type           *ViewType `yaml:"type,omitempty"`
 	AdvancedSearch *bool     `yaml:"advancedSearch,omitempty"`
+	// Watch and WatchRequireGreenCi only apply to PR sections.
+	Watch               *bool `yaml:"watch,omitempty"`
+	WatchRequireGreenCi *bool `yaml:"watchRequireGreenCi,omitempty"`
 }
 
 type PrsSectionConfig struct {
@@ -94,6 +97,11 @@ type PrsSectionConfig struct {
 	Layout         PrsLayoutConfig `yaml:"layout,omitempty"`
 	Type           *ViewType       `yaml:"type,omitempty"`
 	AdvancedSearch *bool           `yaml:"advancedSearch,omitempty"`
+	// Watch checks the section for new PRs in the background and reports a
+	// "blocked" program status to the terminal when one shows up.
+	Watch *bool `yaml:"watch,omitempty"`
+	// WatchRequireGreenCi holds a new PR back until its checks have passed.
+	WatchRequireGreenCi *bool `yaml:"watchRequireGreenCi,omitempty"`
 }
 
 type IssuesSectionConfig struct {
@@ -200,6 +208,9 @@ type Defaults struct {
 	RefetchIntervalMinutes int           `yaml:"refetchIntervalMinutes,omitempty"`
 	DateFormat             string        `yaml:"dateFormat,omitempty"`
 	AdvancedSearch         bool          `yaml:"advancedSearch,omitempty"`
+	Watch                  bool          `yaml:"watch,omitempty"`
+	WatchRequireGreenCi    bool          `yaml:"watchRequireGreenCi,omitempty"`
+	WatchIntervalSeconds   int           `yaml:"watchIntervalSeconds,omitempty"   validate:"omitempty,gte=10"`
 }
 
 type RepoConfig struct {
@@ -365,6 +376,7 @@ func (parser ConfigParser) getDefaultConfig() Config {
 			NotificationsLimit:     20,
 			View:                   PRsView,
 			RefetchIntervalMinutes: 30,
+			WatchIntervalSeconds:   60,
 			Layout: LayoutConfig{
 				Prs: PrsLayoutConfig{
 					UpdatedAt: ColumnConfig{

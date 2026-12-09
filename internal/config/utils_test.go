@@ -38,3 +38,29 @@ func TestUseAdvancedSearch(t *testing.T) {
 		})
 	}
 }
+
+func TestUseWatch(t *testing.T) {
+	tests := []struct {
+		name         string
+		section      *bool
+		defaultWatch bool
+		want         bool
+	}{
+		{name: "off when unset everywhere", want: false},
+		{name: "inherits the default", defaultWatch: true, want: true},
+		{name: "section opts in", section: utils.BoolPtr(true), want: true},
+		{name: "section opts out", section: utils.BoolPtr(false), defaultWatch: true, want: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			defaults := Defaults{Watch: tt.defaultWatch, WatchRequireGreenCi: tt.defaultWatch}
+			cfg := PrsSectionConfig{
+				Watch:               tt.section,
+				WatchRequireGreenCi: tt.section,
+			}.ToSectionConfig()
+			require.Equal(t, tt.want, cfg.UseWatch(defaults))
+			require.Equal(t, tt.want, cfg.UseWatchRequireGreenCi(defaults))
+		})
+	}
+}

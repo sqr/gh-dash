@@ -98,6 +98,7 @@ defaults:
         width: 20
         hidden: true
   refetchIntervalMinutes: 5
+  watchIntervalSeconds: 60
 keybindings:
   universal:
     - key: g
