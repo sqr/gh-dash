@@ -4,7 +4,8 @@
 # It moves the target branch to the PR's rebased commits instead of merging,
 # so the branch doesn't end up with both the old and the rebased copies.
 # GitHub then shows the PR as merged. It refuses if the target branch moved
-# since the sync was made.
+# since the sync was made, and ignores PRs whose branch lives in another
+# fork: anyone can open a PR from a branch named sync/custom.
 name: Accept upstream sync
 
 on:
@@ -35,13 +36,17 @@ jobs:
           fi
 
           gh pr view "$PR" --repo "$GITHUB_REPOSITORY" \
-            --json state,headRefName,baseRefName,headRefOid,body > pr.json
+            --json state,isCrossRepository,headRefName,baseRefName,headRefOid,body > pr.json
           state=$(jq -r .state pr.json)
           head=$(jq -r .headRefName pr.json)
           target=$(jq -r .baseRefName pr.json)
           head_sha=$(jq -r .headRefOid pr.json)
           base_sha=$(jq -r .body pr.json | sed -n 's/.*<!-- sync-base: \([0-9a-f]\{40\}\) -->.*/\1/p' | head -n 1)
 
+          if [ "$(jq -r .isCrossRepository pr.json)" != false ]; then
+            say "This PR's branch is in another repository, so it isn't a sync PR. Nothing was changed."
+            exit 1
+          fi
           if [ "$head" != "sync/$target" ] || [ -z "$base_sha" ]; then
             echo "Not a sync PR; nothing to do."
             exit 0
