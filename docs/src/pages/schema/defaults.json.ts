@@ -106,6 +106,27 @@ export function GET() {
           type: "boolean",
           default: false,
         },
+        watch: {
+          title: "Watch for New PRs",
+          description:
+            "Check PR sections for new PRs in the background and report a blocked status to the terminal when one shows up. Sections can override this.",
+          type: "boolean",
+          default: false,
+        },
+        watchRequireGreenCi: {
+          title: "Watch Only Green PRs",
+          description:
+            "Only report a new PR once the checks on its latest commit have passed. Sections can override this.",
+          type: "boolean",
+          default: false,
+        },
+        watchIntervalSeconds: {
+          title: "Watch Interval in Seconds",
+          description: "How often to check watched PR sections for new PRs.",
+          type: "integer",
+          minimum: 10,
+          default: 60,
+        },
       },
     }),
   );

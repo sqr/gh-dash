@@ -67,6 +67,7 @@ type Model struct {
 	tasks            map[string]context.Task
 	positionOverride string // "" means no override, "right" or "bottom"
 	mode             Mode
+	watch            watchState
 }
 
 type Mode int
@@ -186,6 +187,13 @@ func (m *Model) Init() tea.Cmd {
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	// Any key press means the user has seen the PR watcher's alert.
+	if _, ok := msg.(tea.KeyPressMsg); ok && m.isWatchAlerting() {
+		clearCmd := m.clearWatchAlert()
+		model, cmd := m.Update(msg)
+		return model, tea.Sequence(clearCmd, cmd)
+	}
+
 	var (
 		cmd             tea.Cmd
 		tabsCmd         tea.Cmd
@@ -725,7 +733,14 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		cmds = append(cmds, fetchSectionsCmds, m.tabs.Init(), fetchUser,
-			m.doRefreshAtInterval(), m.doUpdateFooterAtInterval())
+			m.doRefreshAtInterval(), m.doUpdateFooterAtInterval(),
+			m.checkWatchedSections(), m.scheduleWatchCheck())
+
+	case watchTickMsg:
+		cmds = append(cmds, m.checkWatchedSections(), m.scheduleWatchCheck())
+
+	case watchResultMsg:
+		cmds = append(cmds, m.onWatchResult(msg))
 
 	case intervalRefresh:
 		fetchSectionsCmds := m.fetchAllViewSections()
