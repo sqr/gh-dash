@@ -209,6 +209,56 @@ func TestParser(t *testing.T) {
 		require.True(t, parsed.IssuesSections[0].ToSectionConfig().UseAdvancedSearch(defaults))
 	})
 
+	t.Run("Should parse PR watch settings", func(t *testing.T) {
+		cwd := Testwd(t)
+		parsed, err := ParseConfig(Location{
+			ConfigFlag:       path.Join(cwd, "testdata/advanced-search-config.yml"),
+			SkipGlobalConfig: true,
+		})
+		testutils.AssertNoError(t, err)
+
+		defaults := parsed.Defaults
+		require.True(t, defaults.Watch)
+		require.False(t, defaults.WatchRequireGreenCi)
+		require.Equal(t, 30, defaults.WatchIntervalSeconds)
+
+		inherits := parsed.PRSections[0].ToSectionConfig()
+		require.True(t, inherits.UseWatch(defaults))
+		require.False(t, inherits.UseWatchRequireGreenCi(defaults))
+
+		optsOut := parsed.PRSections[1].ToSectionConfig()
+		require.False(t, optsOut.UseWatch(defaults))
+		require.True(t, optsOut.UseWatchRequireGreenCi(defaults))
+	})
+
+	t.Run("Should default the watch interval to 60 seconds", func(t *testing.T) {
+		dir, err := os.MkdirTemp("", "config")
+		testutils.AssertNoError(t, err)
+		defer os.RemoveAll(dir)
+
+		configPath := path.Join(dir, "config.yml")
+		err = os.WriteFile(configPath, []byte("defaults:\n  watch: true\n"), 0o600)
+		testutils.AssertNoError(t, err)
+
+		parsed, err := ParseConfig(Location{ConfigFlag: configPath, SkipGlobalConfig: true})
+		testutils.AssertNoError(t, err)
+		require.False(t, parsed.Defaults.WatchRequireGreenCi)
+		require.Equal(t, 60, parsed.Defaults.WatchIntervalSeconds)
+	})
+
+	t.Run("Should reject a watch interval under 10 seconds", func(t *testing.T) {
+		dir, err := os.MkdirTemp("", "config")
+		testutils.AssertNoError(t, err)
+		defer os.RemoveAll(dir)
+
+		configPath := path.Join(dir, "config.yml")
+		err = os.WriteFile(configPath, []byte("defaults:\n  watchIntervalSeconds: 5\n"), 0o600)
+		testutils.AssertNoError(t, err)
+
+		_, err = ParseConfig(Location{ConfigFlag: configPath, SkipGlobalConfig: true})
+		require.Error(t, err)
+	})
+
 	t.Run("Should not use advanced search by default", func(t *testing.T) {
 		dir, err := os.MkdirTemp("", "config")
 		testutils.AssertNoError(t, err)

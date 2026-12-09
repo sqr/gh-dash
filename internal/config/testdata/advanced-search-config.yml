@@ -1,11 +1,15 @@
 defaults:
   advancedSearch: true
+  watch: true
+  watchIntervalSeconds: 30
 prSections:
   - title: Inherits default
     filters: org:cli (author:@me OR assignee:@me)
   - title: Opts out
     filters: user:dlvhdr user:charmbracelet
     advancedSearch: false
+    watch: false
+    watchRequireGreenCi: true
 issuesSections:
   - title: Opts in
     filters: is:open (label:bug OR label:enhancement)

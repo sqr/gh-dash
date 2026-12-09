@@ -244,6 +244,36 @@ all of them with advanced search. See [Advanced Search] for details.
 [`filters`]: /configuration/pr-section/#pr-filters-filters
 [Advanced Search]: /configuration/searching/#advanced-search
 
+### PR Watcher (`watch`, `watchRequireGreenCi`, `watchIntervalSeconds`)
+
+| Setting                | Type    | Minimum | Default |
+| :--------------------- | :------ | :-----: | :-----: |
+| `watch`                | Boolean |         |  false  |
+| `watchRequireGreenCi`  | Boolean |         |  false  |
+| `watchIntervalSeconds` | Integer |   10    |   60    |
+
+With `watch` on, the dashboard checks PR sections for new PRs in the background every
+`watchIntervalSeconds`, whichever section or view you're looking at. When a PR newly matches a
+section's filters, it reports a "blocked" status to the terminal. Rex shows this the same way
+as a program waiting for your input. Other terminals ignore it. The status clears when you
+press any key in the dashboard.
+
+- The check uses the section's current search, including anything typed in its search bar.
+- PRs that already match when the dashboard starts, or when the search changes, aren't
+  reported.
+- A PR is reported once while it keeps matching. If it stops matching and comes back, for
+  example when your review is requested again, it's reported again.
+- The tables aren't refreshed. Use the [refresh current section] command to see the new PRs.
+
+With `watchRequireGreenCi` on, a new PR is reported only once the checks on its latest commit
+have all passed. PRs without any checks are reported right away.
+
+A section's own `watch` and `watchRequireGreenCi` settings override these defaults. See
+[`watch`].
+
+[`watch`]: /configuration/pr-section/#pr-watcher-watch
+[refresh current section]: /getting-started/keybindings/global/#r---refresh-current-section
+
 ### Default View (`view`)
 
 | Type   |              Options              | Default |

@@ -13,12 +13,16 @@ Defines a section in the dashboard's PRs view.
   [`defaults.layout.pr`] setting.
 - When you define [`advancedSearch`] for a section, that value overrides the
   [`defaults.advancedSearch`] setting.
+- When you define [`watch`] or `watchRequireGreenCi` for a section, that value overrides the
+  matching [`defaults` setting][defaults-watch].
 
 [`title`]: #pr-title-title
 [`filters`]: #pr-filters-filters
 [`limit`]: #pr-fetch-limit-limit
 [`layout`]: #pr-section-layout-layout
 [`advancedSearch`]: #pr-advanced-search-advancedsearch
+[`watch`]: #pr-watcher-watch
+[defaults-watch]: /configuration/defaults/#pr-watcher-watch-watchrequiregreenci-watchintervalseconds
 [`defaults.advancedSearch`]: /configuration/defaults/#advanced-search-advancedsearch
 [`defaults.prsLimit`]: /configuration/defaults/#pr-fetch-limit
 [`defaults.layout.pr`]: /configuration/defaults/#layout-options-layout
@@ -111,6 +115,28 @@ This setting overrides the [`defaults.advancedSearch`] setting. For more informa
 [Advanced Search].
 
 [Advanced Search]: /configuration/searching/#advanced-search
+
+## PR Watcher (`watch`)
+
+| Setting               | Type    | Default |
+| :-------------------- | :------ | :-----: |
+| `watch`               | Boolean |  false  |
+| `watchRequireGreenCi` | Boolean |  false  |
+
+With `watch` on, the dashboard checks the section for new PRs in the background and reports a
+"blocked" status to the terminal when one shows up. With `watchRequireGreenCi` on, it waits
+until the new PR's checks have passed.
+
+```yaml
+- title: Needs my review
+  filters: is:open review-requested:@me
+  watch: true
+  watchRequireGreenCi: true
+```
+
+For how often the dashboard checks and when a PR counts as new, see the
+[`defaults` settings][defaults-watch].
+
 [01]: https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests
 [fetch interval]: /configuration/defaults/#refetch-interval-in-minutes-refetchintervalminutes
 [refresh current section]: /getting-started/keybindings/global/#r---refresh-current-section
