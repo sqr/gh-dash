@@ -1,0 +1,230 @@
+# Keeps this fork in step with upstream.
+#
+# Every week it moves the fork's main to upstream's main, rebases the target
+# branch (custom) onto it on sync/<target>, checks the result and opens or
+# updates a PR. Comment /accept on the PR to move the target branch to the
+# rebased commits (see accept-sync.yml). A rebase conflict opens an issue
+# instead.
+#
+# Needs a SYNC_TOKEN secret: a fine-grained token for this repository with
+# Contents, Pull requests, Issues and Workflows set to read and write. The
+# built-in token can't push commits that touch .github/workflows, which every
+# rebase of this branch does.
+name: Sync with upstream
+
+on:
+  schedule:
+    # Mondays at 17:00 UTC: 9:00 Pacific standard time, 10:00 daylight time.
+    - cron: "0 17 * * 1"
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: Branch to rebase onto upstream
+        required: false
+        default: custom
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-upstream-${{ inputs.target_branch || 'custom' }}
+
+env:
+  UPSTREAM_REPO: dlvhdr/gh-dash
+  TARGET_BRANCH: ${{ inputs.target_branch || 'custom' }}
+  CONFLICT_ISSUE_TITLE: "Upstream sync: rebase conflict on ${{ inputs.target_branch || 'custom' }}"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+    steps:
+      - name: Check for the token
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add a SYNC_TOKEN secret: a fine-grained token for this repository with Contents, Pull requests, Issues and Workflows set to read and write."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN }}
+
+      - name: Fetch upstream
+        id: upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/$UPSTREAM_REPO.git"
+          git fetch --no-tags upstream main
+          echo "sha=$(git rev-parse upstream/main)" >> "$GITHUB_OUTPUT"
+
+      - name: Move main to upstream's main
+        # A plain push only fast-forwards, so this fails instead of dropping
+        # commits if someone committed to the fork's main.
+        run: git push origin "refs/remotes/upstream/main:refs/heads/main"
+
+      - name: Check for new upstream commits
+        id: check
+        run: |
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "up_to_date=true" >> "$GITHUB_OUTPUT"
+            echo "$TARGET_BRANCH already includes upstream's main." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Close a sync PR that's no longer needed
+        if: steps.check.outputs.up_to_date == 'true'
+        run: |
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "sync/$TARGET_BRANCH" \
+            --base "$TARGET_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --delete-branch \
+              --comment "$TARGET_BRANCH already includes upstream's main, so this sync isn't needed."
+          fi
+
+      - name: Rebase
+        id: rebase
+        if: steps.check.outputs.up_to_date != 'true'
+        run: |
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git switch -c "sync/$TARGET_BRANCH"
+          if git rebase upstream/main; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          {
+            echo "ok=false"
+            echo "commit=$(git log -1 --format='%h %s' REBASE_HEAD)"
+            echo "files<<FILES"
+            git diff --name-only --diff-filter=U
+            echo "FILES"
+          } >> "$GITHUB_OUTPUT"
+          git rebase --abort
+
+      - uses: actions/setup-go@v6
+        if: steps.rebase.outputs.ok == 'true'
+        with:
+          go-version-file: go.mod
+
+      - name: Build
+        id: build
+        if: steps.rebase.outputs.ok == 'true'
+        continue-on-error: true
+        run: go build ./...
+
+      - name: Test
+        id: test
+        if: steps.rebase.outputs.ok == 'true'
+        continue-on-error: true
+        run: go test ./...
+
+      - name: Lint
+        id: lint
+        if: steps.rebase.outputs.ok == 'true'
+        continue-on-error: true
+        uses: golangci/golangci-lint-action@v9
+
+      - name: Push and open or update the PR
+        if: steps.rebase.outputs.ok == 'true'
+        env:
+          BASE_SHA: ${{ steps.rebase.outputs.base }}
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+          BUILD: ${{ steps.build.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          LINT: ${{ steps.lint.outcome }}
+        run: |
+          git push --force origin "HEAD:refs/heads/sync/$TARGET_BRANCH"
+
+          result() { [ "$1" = success ] && echo passed || echo "**failed**"; }
+          count=$(git rev-list --count "$BASE_SHA..upstream/main")
+          {
+            echo "Rebases \`$TARGET_BRANCH\` onto upstream \`$UPSTREAM_REPO\` main ($(git rev-parse --short "$UPSTREAM_SHA"))."
+            echo
+            echo "**New upstream commits ($count):**"
+            echo
+            git log -n 50 --format='- %h %s' "$BASE_SHA..upstream/main"
+            if [ "$count" -gt 50 ]; then echo "- … and $((count - 50)) more"; fi
+            echo
+            echo "**Your commits, rebased:**"
+            echo
+            git log --format='- %h %s' upstream/main..HEAD
+            echo
+            echo "**Checks on the rebased branch:** build $(result "$BUILD"), tests $(result "$TEST"), lint $(result "$LINT")."
+            echo
+            echo "**To accept:** comment \`/accept\`. Don't use the merge button: it would add both the old and the rebased copies of your commits to \`$TARGET_BRANCH\`."
+            echo
+            echo "<!-- sync-base: $BASE_SHA -->"
+          } > body.md
+
+          draft=false
+          if [ "$BUILD" != success ] || [ "$TEST" != success ] || [ "$LINT" != success ]; then
+            draft=true
+          fi
+
+          title="Sync $TARGET_BRANCH with upstream ($(date -u +%Y-%m-%d))"
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "sync/$TARGET_BRANCH" \
+            --base "$TARGET_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md
+            if [ "$draft" = true ]; then
+              gh pr ready "$pr" --repo "$GITHUB_REPOSITORY" --undo || true
+            else
+              gh pr ready "$pr" --repo "$GITHUB_REPOSITORY" || true
+            fi
+          else
+            flags=
+            [ "$draft" = true ] && flags=--draft
+            pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$TARGET_BRANCH" \
+              --head "sync/$TARGET_BRANCH" --title "$title" --body-file body.md $flags)
+          fi
+          echo "Sync PR: $pr" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Close the conflict issue
+        if: steps.rebase.outputs.ok == 'true' || steps.check.outputs.up_to_date == 'true'
+        run: |
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$CONFLICT_ISSUE_TITLE\" in:title" \
+            --json number,title --jq ".[] | select(.title == \"$CONFLICT_ISSUE_TITLE\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue close "$issue" --repo "$GITHUB_REPOSITORY" --comment "The latest sync rebased cleanly."
+          fi
+
+      - name: Report a conflict
+        if: steps.rebase.outputs.ok == 'false'
+        env:
+          COMMIT: ${{ steps.rebase.outputs.commit }}
+          FILES: ${{ steps.rebase.outputs.files }}
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          {
+            echo "Rebasing \`$TARGET_BRANCH\` onto upstream main ($(git rev-parse --short "$UPSTREAM_SHA")) stopped at a conflict, so nothing was pushed."
+            echo
+            echo "**Commit:** $COMMIT"
+            echo
+            echo "**Conflicting files:**"
+            echo
+            printf '%s\n' "$FILES" | sed 's/^/- `/; s/$/`/'
+            echo
+            echo "To resolve it locally:"
+            echo
+            echo '```sh'
+            echo "git fetch upstream"
+            echo "git switch $TARGET_BRANCH && git pull --rebase"
+            echo "git rebase upstream/main     # fix the conflicts, then git rebase --continue"
+            echo "git push --force-with-lease origin $TARGET_BRANCH"
+            echo '```'
+            echo
+            echo "The next sync closes this issue once the rebase goes through."
+          } > issue.md
+
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$CONFLICT_ISSUE_TITLE\" in:title" \
+            --json number,title --jq ".[] | select(.title == \"$CONFLICT_ISSUE_TITLE\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body-file issue.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$CONFLICT_ISSUE_TITLE" --body-file issue.md
+          fi
+          echo "::warning::Rebase conflict in $COMMIT; opened an issue."
