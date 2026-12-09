@@ -1,0 +1,62 @@
+# Accepts a sync PR opened by sync-upstream.yml when the repository owner
+# comments /accept on it.
+#
+# It moves the target branch to the PR's rebased commits instead of merging,
+# so the branch doesn't end up with both the old and the rebased copies.
+# GitHub then shows the PR as merged. It refuses if the target branch moved
+# since the sync was made.
+name: Accept upstream sync
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  accept:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      startsWith(github.event.comment.body, '/accept')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+      PR: ${{ github.event.issue.number }}
+    steps:
+      - name: Move the target branch to the rebased commits
+        run: |
+          say() { gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$1"; }
+
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The SYNC_TOKEN secret is missing."
+            exit 1
+          fi
+
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" \
+            --json state,headRefName,baseRefName,headRefOid,body > pr.json
+          state=$(jq -r .state pr.json)
+          head=$(jq -r .headRefName pr.json)
+          target=$(jq -r .baseRefName pr.json)
+          head_sha=$(jq -r .headRefOid pr.json)
+          base_sha=$(jq -r .body pr.json | sed -n 's/.*<!-- sync-base: \([0-9a-f]\{40\}\) -->.*/\1/p' | head -n 1)
+
+          if [ "$head" != "sync/$target" ] || [ -z "$base_sha" ]; then
+            echo "Not a sync PR; nothing to do."
+            exit 0
+          fi
+          if [ "$state" != OPEN ]; then
+            say "This sync PR isn't open anymore, so there's nothing to accept."
+            exit 0
+          fi
+
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$target" --jq .object.sha)
+          if [ "$current" != "$base_sha" ]; then
+            say "\`$target\` has changed since this sync was made, so I didn't move it. Run the **Sync with upstream** workflow again to rebase the new commits too."
+            exit 1
+          fi
+
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/$target" \
+            -f sha="$head_sha" -F force=true > /dev/null
+          say "Accepted: \`$target\` now points at $head_sha. Update a local clone with \`git switch $target && git pull --rebase\`."
