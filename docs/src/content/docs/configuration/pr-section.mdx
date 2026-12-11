@@ -124,8 +124,9 @@ This setting overrides the [`defaults.advancedSearch`] setting. For more informa
 | `watchRequireGreenCi` | Boolean |  false  |
 
 With `watch` on, the dashboard checks the section for new PRs in the background and reports a
-"blocked" status to the terminal when one shows up. With `watchRequireGreenCi` on, it waits
-until the new PR's checks have passed.
+"blocked" status to the terminal when one shows up. It also reloads the section and marks its
+tab with the number of new PRs until you open it. With `watchRequireGreenCi` on, it waits until
+the new PR's checks have passed.
 
 ```yaml
 - title: Needs my review

@@ -19,6 +19,7 @@ import (
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/common"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/components/notificationrow"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/components/prrow"
+	"github.com/dlvhdr/gh-dash/v4/internal/tui/components/prssection"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/components/section"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/constants"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/context"
@@ -39,6 +40,36 @@ func (m *Model) getCurrRowData() data.RowData {
 		return nil
 	}
 	return section.GetCurrRow()
+}
+
+func rowUrl(row data.RowData) string {
+	if row == nil {
+		return ""
+	}
+	return row.GetUrl()
+}
+
+// onSectionRowsFetched updates the preview after new PRs arrive in the
+// section on screen. A refresh keeps the rows and the selection, so the
+// preview is only reset when the selected PR changed. Otherwise it stays as
+// it is (same tab, same scroll) and only loads the PR's details again if the
+// new rows came without them.
+func (m *Model) onSectionRowsFetched(
+	msg constants.TaskFinishedMsg,
+	selectedUrl string,
+) tea.Cmd {
+	if msg.Err != nil || msg.SectionType != prssection.SectionType ||
+		m.ctx.View != config.PRsView {
+		return nil
+	}
+	curr := m.getCurrSection()
+	if curr == nil || curr.GetId() != msg.SectionId || curr.GetType() != msg.SectionType {
+		return nil
+	}
+	if rowUrl(m.getCurrRowData()) != selectedUrl {
+		return m.onViewedRowChanged()
+	}
+	return m.prView.EnrichCurrRow()
 }
 
 func (m *Model) getSectionAt(id int) section.Section {

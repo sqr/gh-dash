@@ -120,6 +120,13 @@ func (m *Model) ResetCurrItem() {
 	m.rowsViewport.ResetCurrItem()
 }
 
+// SetCurrItem selects the row at index i (clamped to the rows there are).
+func (m *Model) SetCurrItem(i int) int {
+	currItem := m.rowsViewport.SetCurrItem(i)
+	m.SyncViewPortContent()
+	return currItem
+}
+
 func (m *Model) GetCurrItem() int {
 	return m.rowsViewport.GetCurrItem()
 }
