@@ -129,3 +129,59 @@ func TestNextItemAtLastItem(t *testing.T) {
 		t.Errorf("expected currId=9, got %d", m.GetCurrItem())
 	}
 }
+
+func TestSetCurrItemKeepsViewWhenItemIsVisible(t *testing.T) {
+	m := newTestModel(testModelOpts{numItems: 10, viewportHeight: 5, itemHeight: 1})
+
+	if got := m.SetCurrItem(3); got != 3 {
+		t.Fatalf("expected currId=3, got %d", got)
+	}
+	if m.topBoundId != 0 {
+		t.Fatalf("expected no scroll for a visible item, topBoundId=%d", m.topBoundId)
+	}
+}
+
+func TestSetCurrItemScrollsToItemOutOfView(t *testing.T) {
+	m := newTestModel(testModelOpts{numItems: 10, viewportHeight: 5, itemHeight: 1})
+
+	m.SetCurrItem(7)
+	if m.GetCurrItem() != 7 {
+		t.Fatalf("expected currId=7, got %d", m.GetCurrItem())
+	}
+	if m.topBoundId != 3 || m.bottomBoundId != 7 {
+		t.Fatalf("expected item 7 at the bottom (3..7), got %d..%d", m.topBoundId, m.bottomBoundId)
+	}
+
+	m.SetCurrItem(1)
+	if m.topBoundId != 1 || m.bottomBoundId != 5 {
+		t.Fatalf("expected item 1 at the top (1..5), got %d..%d", m.topBoundId, m.bottomBoundId)
+	}
+
+	// Moving on from there behaves like normal navigation.
+	for range 5 {
+		m.NextItem()
+	}
+	if m.GetCurrItem() != 6 || m.topBoundId != 2 {
+		t.Fatalf(
+			"expected currId=6 with topBoundId=2, got %d and %d",
+			m.GetCurrItem(),
+			m.topBoundId,
+		)
+	}
+}
+
+func TestSetCurrItemClamps(t *testing.T) {
+	m := newTestModel(testModelOpts{numItems: 4, viewportHeight: 5, itemHeight: 1})
+
+	if got := m.SetCurrItem(9); got != 3 {
+		t.Fatalf("expected clamp to the last item (3), got %d", got)
+	}
+	if got := m.SetCurrItem(-2); got != 0 {
+		t.Fatalf("expected clamp to the first item (0), got %d", got)
+	}
+
+	m.SetNumItems(0)
+	if got := m.SetCurrItem(2); got != 0 {
+		t.Fatalf("expected 0 with no items, got %d", got)
+	}
+}

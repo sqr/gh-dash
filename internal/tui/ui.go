@@ -187,13 +187,27 @@ func (m *Model) Init() tea.Cmd {
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	// Any key press means the user has seen the PR watcher's alert.
-	if _, ok := msg.(tea.KeyPressMsg); ok && m.isWatchAlerting() {
-		clearCmd := m.clearWatchAlert()
-		model, cmd := m.Update(msg)
+	switch msg.(type) {
+	case tea.KeyPressMsg, tea.MouseClickMsg:
+		// Any key press means the user has seen the PR watcher's alert.
+		var clearCmd tea.Cmd
+		if _, ok := msg.(tea.KeyPressMsg); ok {
+			clearCmd = m.clearWatchAlert()
+		}
+		// A watched section's badge goes once the user has had it on
+		// screen: either it was already there, or this input opened it.
+		m.markCurrentSectionSeen()
+		model, cmd := m.update(msg)
+		m.markCurrentSectionSeen()
+		if clearCmd == nil {
+			return model, cmd
+		}
 		return model, tea.Sequence(clearCmd, cmd)
 	}
+	return m.update(msg)
+}
 
+func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var (
 		cmd             tea.Cmd
 		tabsCmd         tea.Cmd
@@ -335,7 +349,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if currSection != nil {
 				data.ClearEnrichmentCache()
 				currSection.ResetFilters()
-				currSection.ResetRows()
+				// Keep the rows on screen while they reload.
+				if keeper, ok := currSection.(section.RowKeeper); ok {
+					keeper.ResetForRefresh(false)
+				} else {
+					currSection.ResetRows()
+				}
 				m.syncSidebar()
 				cmds = append(cmds, currSection.SetIsLoading(true))
 				cmds = append(cmds, currSection.FetchNextPageSectionRows()...)
@@ -769,11 +788,13 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			})
 			cmds = append(cmds, clear)
 
+			selectedUrl := rowUrl(m.getCurrRowData())
 			scmd := m.updateSection(msg.SectionId, msg.SectionType, msg.Msg)
 			cmds = append(cmds, scmd)
 
 			syncCmd := m.syncSidebar()
 			cmds = append(cmds, syncCmd)
+			cmds = append(cmds, m.onSectionRowsFetched(msg, selectedUrl))
 		}
 
 	case prview.EnrichedPrMsg:
@@ -1138,13 +1159,6 @@ func (m *Model) updateSection(id int, sType string, msg tea.Msg) (cmd tea.Cmd) {
 	case issuessection.SectionType:
 		updatedSection, cmd = m.issues[id].Update(msg)
 		m.issues[id] = updatedSection
-	}
-
-	currSection := m.getCurrSection()
-	if currSection != nil && id == currSection.GetId() {
-		if _, ok := msg.(prssection.SectionPullRequestsFetchedMsg); ok {
-			cmd = m.onViewedRowChanged()
-		}
 	}
 
 	return cmd
@@ -1572,6 +1586,7 @@ func (m *Model) getCurrentViewSections() []section.Section {
 func (m *Model) updateTabs() {
 	sections := m.getCurrentViewSections()
 	m.tabs.SetSections(sections)
+	m.syncTabBadges()
 }
 
 func (m *Model) switchSelectedView() tea.Cmd {

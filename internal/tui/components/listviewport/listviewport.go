@@ -112,6 +112,24 @@ func (m *Model) PrevItem() int {
 	return m.currId
 }
 
+// SetCurrItem selects the item at index id, clamped to the items there are,
+// and scrolls only if the item isn't already in view.
+func (m *Model) SetCurrItem(id int) int {
+	id = utils.Max(utils.Min(id, m.NumCurrentItems-1), 0)
+	perPage := utils.Max(m.getNumPrsPerPage(), 1)
+	if id < m.topBoundId || id > m.topBoundId+perPage-1 {
+		top := id
+		if id > m.topBoundId {
+			top = id - perPage + 1
+		}
+		m.topBoundId = utils.Max(top, 0)
+		m.bottomBoundId = m.topBoundId + perPage - 1
+		m.viewport.SetYOffset(m.topBoundId * m.ListItemHeight)
+	}
+	m.currId = id
+	return m.currId
+}
+
 func (m *Model) FirstItem() int {
 	m.currId = 0
 	m.viewport.GotoTop()

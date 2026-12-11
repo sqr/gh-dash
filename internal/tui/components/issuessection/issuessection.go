@@ -156,13 +156,13 @@ func (m *Model) Update(msg tea.Msg) (section.Section, tea.Cmd) {
 		if m.LastFetch.TaskId == msg.TaskId {
 			if m.PageInfo != nil {
 				m.Issues = append(m.Issues, msg.Issues...)
+				m.Table.SetRows(m.BuildRows())
 			} else {
-				m.Issues = msg.Issues
+				m.replaceRows(msg.Issues)
 			}
 			m.TotalCount = msg.TotalCount
 			m.SetIsLoading(false)
 			m.PageInfo = &msg.PageInfo
-			m.Table.SetRows(m.BuildRows())
 			m.UpdateLastUpdated(time.Now())
 			m.UpdateTotalItemsCount(m.TotalCount)
 		}
@@ -311,6 +311,12 @@ func (m *Model) FetchNextPageSectionRows() []tea.Cmd {
 	if m.PageInfo != nil {
 		startCursor = m.PageInfo.StartCursor
 	}
+	// A refresh that keeps the rows on screen reloads as many issues as are
+	// shown, so the list doesn't shrink back to one page.
+	shown := 0
+	if m.PageInfo == nil {
+		shown = len(m.Issues)
+	}
 	taskId := fmt.Sprintf("fetching_issues_%d_%s", m.Id, startCursor)
 	m.LastFetch.TaskId = taskId
 	m.LastFetch.At = time.Now()
@@ -334,7 +340,7 @@ func (m *Model) FetchNextPageSectionRows() []tea.Cmd {
 		}
 		res, err := data.FetchIssues(
 			m.GetFilters(),
-			*limit,
+			section.RefreshLimit(*limit, shown),
 			m.PageInfo,
 			m.Config.UseAdvancedSearch(m.Ctx.Config.Defaults),
 		)
@@ -372,6 +378,32 @@ func (m *Model) UpdateLastUpdated(t time.Time) {
 func (m *Model) ResetRows() {
 	m.Issues = nil
 	m.BaseModel.ResetRows()
+}
+
+// ResetForRefresh makes the next fetch reload the first page while the
+// current rows stay on screen. Issues don't load extra details, so there
+// are none to keep.
+func (m *Model) ResetForRefresh(bool) {
+	m.ResetPageInfo()
+}
+
+// replaceRows puts a freshly fetched first page in place of the current rows.
+// The selection stays on the same issue if it's still listed, otherwise it
+// stays at the same position.
+func (m *Model) replaceRows(issues []data.IssueData) {
+	selected := m.Table.GetCurrItem()
+	if row := m.GetCurrRow(); row != nil {
+		for i, issue := range issues {
+			if issue.Url == row.GetUrl() {
+				selected = i
+				break
+			}
+		}
+	}
+
+	m.Issues = issues
+	m.Table.SetRows(m.BuildRows())
+	m.Table.SetCurrItem(selected)
 }
 
 func InitSections(ctx *context.ProgramContext) []section.Section {

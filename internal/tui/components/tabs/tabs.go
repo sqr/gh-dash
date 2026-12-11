@@ -27,6 +27,8 @@ type Model struct {
 	carousel      carousel.Model
 	ctx           *context.ProgramContext
 	latestVersion string
+	// badges counts the new items to point out on a tab, by section id.
+	badges map[int]int
 }
 
 func NewModel(ctx *context.ProgramContext) Model {
@@ -144,6 +146,18 @@ func (m *Model) SetSections(sections []section.Section) {
 	m.UpdateTabTitles()
 }
 
+// SetBadges sets the number of new items to point out on each tab, by section
+// id. Tabs left out show no badge.
+func (m *Model) SetBadges(badges map[int]int) {
+	m.badges = badges
+	m.UpdateTabTitles()
+}
+
+// Badge is the number of new items pointed out on the section's tab.
+func (m *Model) Badge(sectionId int) int {
+	return m.badges[sectionId]
+}
+
 func (m *Model) UpdateTabTitles() {
 	titles := make([]string, 0)
 	for i, tab := range m.sectionTabs {
@@ -155,6 +169,9 @@ func (m *Model) UpdateTabTitles() {
 			title = fmt.Sprintf("%s (%s)", title,
 				utils.ShortNumber(tab.section.GetTotalCount()))
 		}
+		if n := m.badges[tab.section.GetId()]; n > 0 {
+			title = fmt.Sprintf("%s %s", title, m.viewBadge(n))
+		}
 
 		titles = append(titles, title)
 	}
@@ -162,6 +179,13 @@ func (m *Model) UpdateTabTitles() {
 	oldCursor := m.carousel.Cursor()
 	m.carousel.SetItems(titles)
 	m.carousel.SetCursor(oldCursor)
+}
+
+func (m *Model) viewBadge(n int) string {
+	return lipgloss.NewStyle().
+		Foreground(m.ctx.Theme.WarningText).
+		Bold(true).
+		Render(fmt.Sprintf("●%s", utils.ShortNumber(n)))
 }
 
 func (m *Model) viewLogo() string {
