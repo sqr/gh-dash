@@ -204,6 +204,9 @@ By default, the dashboard refetches work items every 30 minutes.
 
 To disable the refetching interval set it to 0.
 
+When a section reloads, its current rows stay on screen until the new ones arrive, and the
+selection stays on the same PR or issue if it's still listed.
+
 You can always use the [refresh current section] or [refresh all sections] command to
 refetch work items in the current view. If you change the search query for a view, the
 dashboard fetches results for the updated query immediately.
@@ -263,7 +266,9 @@ press any key in the dashboard.
   reported.
 - A PR is reported once while it keeps matching. If it stops matching and comes back, for
   example when your review is requested again, it's reported again.
-- The tables aren't refreshed. Use the [refresh current section] command to see the new PRs.
+- The section with the new PRs reloads in the background, so they're listed by the time you
+  look. Its tab shows how many new PRs arrived, like `Needs my review ●2`, until you open the
+  section.
 
 With `watchRequireGreenCi` on, a new PR is reported only once the checks on its latest commit
 have all passed. PRs without any checks are reported right away.
@@ -272,7 +277,6 @@ A section's own `watch` and `watchRequireGreenCi` settings override these defaul
 [`watch`].
 
 [`watch`]: /configuration/pr-section/#pr-watcher-watch
-[refresh current section]: /getting-started/keybindings/global/#r---refresh-current-section
 
 ### Default View (`view`)
 

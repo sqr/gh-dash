@@ -193,6 +193,23 @@ type Search interface {
 	ResetPageInfo()
 }
 
+// RowKeeper is a section that can reload its first page while its current
+// rows stay on screen. When the new rows arrive, the selection stays on the
+// same item if it's still there. keepDetails asks the section to keep the
+// details it already loaded for items that haven't changed.
+type RowKeeper interface {
+	ResetForRefresh(keepDetails bool)
+}
+
+// maxSearchPageSize is the most items GitHub returns in one search page.
+const maxSearchPageSize = 100
+
+// RefreshLimit is how many items to fetch for a first page when shown items
+// are already on screen: enough to replace them all, up to one full page.
+func RefreshLimit(limit, shown int) int {
+	return max(limit, min(shown, maxSearchPageSize))
+}
+
 type PromptConfirmation interface {
 	SetIsPromptConfirmationShown(val bool) tea.Cmd
 	IsPromptConfirmationFocused() bool
@@ -546,8 +563,10 @@ func (m *BaseModel) SetIsLoading(val bool) tea.Cmd {
 		return nil
 	}
 
-	// only show table spinner if it's the first page
-	if m.PageInfo == nil {
+	// Only replace the table with a spinner when loading the first page
+	// and there are no rows to show. A refresh keeps the current rows on
+	// screen until the new ones arrive.
+	if m.PageInfo == nil && len(m.Table.Rows) == 0 {
 		m.Table.SetIsLoading(true)
 		return m.Table.StartLoadingSpinner()
 	}

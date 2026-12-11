@@ -530,3 +530,20 @@ func TestViewRendersAtMainContentWidth(t *testing.T) {
 		})
 	}
 }
+
+func TestRefreshLimit(t *testing.T) {
+	cases := []struct {
+		limit, shown, want int
+	}{
+		{limit: 20, shown: 0, want: 20},
+		{limit: 20, shown: 5, want: 20},
+		{limit: 20, shown: 60, want: 60},
+		{limit: 20, shown: 250, want: 100},
+		{limit: 150, shown: 250, want: 150},
+	}
+	for _, c := range cases {
+		if got := RefreshLimit(c.limit, c.shown); got != c.want {
+			t.Errorf("RefreshLimit(%d, %d) = %d, want %d", c.limit, c.shown, got, c.want)
+		}
+	}
+}

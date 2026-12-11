@@ -30,6 +30,9 @@ type Model struct {
 	section.BaseModel
 	Prs []prrow.Data
 	cfg config.PrsSectionConfig
+
+	// keepDetailsOnRefresh is set by ResetForRefresh for the next first page.
+	keepDetailsOnRefresh bool
 }
 
 func NewModel(
@@ -205,13 +208,13 @@ func (m *Model) Update(msg tea.Msg) (section.Section, tea.Cmd) {
 		if m.LastFetch.TaskId == msg.TaskId {
 			if m.PageInfo != nil {
 				m.Prs = append(m.Prs, msg.Prs...)
+				m.Table.SetRows(m.BuildRows())
 			} else {
-				m.Prs = msg.Prs
+				m.replaceRows(msg.Prs)
 			}
 			m.TotalCount = msg.TotalCount
 			m.PageInfo = &msg.PageInfo
 			m.SetIsLoading(false)
-			m.Table.SetRows(m.BuildRows())
 			m.Table.SetLastUpdated(time.Now())
 			m.UpdateTotalItemsCount(m.TotalCount)
 		}
@@ -488,6 +491,12 @@ func (m *Model) FetchNextPageSectionRows() []tea.Cmd {
 	if m.PageInfo != nil {
 		startCursor = m.PageInfo.StartCursor
 	}
+	// A refresh that keeps the rows on screen reloads as many PRs as are
+	// shown, so the list doesn't shrink back to one page.
+	shown := 0
+	if m.PageInfo == nil {
+		shown = len(m.Prs)
+	}
 	taskId := fmt.Sprintf("fetching_prs_%d_%s", m.Id, startCursor)
 	m.LastFetch.TaskId = taskId
 	m.LastFetch.At = time.Now()
@@ -512,7 +521,7 @@ func (m *Model) FetchNextPageSectionRows() []tea.Cmd {
 
 		res, err := data.FetchPullRequests(
 			m.GetFilters(),
-			*limit,
+			section.RefreshLimit(*limit, shown),
 			m.PageInfo,
 			m.Config.UseAdvancedSearch(m.Ctx.Config.Defaults),
 		)
@@ -551,6 +560,54 @@ func (m *Model) FetchNextPageSectionRows() []tea.Cmd {
 func (m *Model) ResetRows() {
 	m.Prs = nil
 	m.BaseModel.ResetRows()
+}
+
+// ResetForRefresh makes the next fetch reload the first page while the
+// current rows stay on screen. With keepDetails, PRs that haven't changed
+// since they were last fetched keep the details already loaded for them,
+// so the preview doesn't flicker.
+func (m *Model) ResetForRefresh(keepDetails bool) {
+	m.ResetPageInfo()
+	m.keepDetailsOnRefresh = keepDetails
+}
+
+// replaceRows puts a freshly fetched first page in place of the current rows.
+// The selection stays on the same PR if it's still listed, otherwise it stays
+// at the same position.
+func (m *Model) replaceRows(prs []prrow.Data) {
+	selectedUrl := ""
+	if row := m.GetCurrRow(); row != nil {
+		selectedUrl = row.GetUrl()
+	}
+
+	if m.keepDetailsOnRefresh {
+		previous := make(map[string]prrow.Data, len(m.Prs))
+		for _, pr := range m.Prs {
+			if pr.IsEnriched && pr.Primary != nil {
+				previous[pr.Primary.Url] = pr
+			}
+		}
+		for i, pr := range prs {
+			old, ok := previous[pr.Primary.Url]
+			if ok && old.Primary.UpdatedAt.Equal(pr.Primary.UpdatedAt) {
+				prs[i].Enriched = old.Enriched
+				prs[i].IsEnriched = true
+			}
+		}
+	}
+	m.keepDetailsOnRefresh = false
+
+	selected := m.Table.GetCurrItem()
+	for i, pr := range prs {
+		if selectedUrl != "" && pr.Primary.Url == selectedUrl {
+			selected = i
+			break
+		}
+	}
+
+	m.Prs = prs
+	m.Table.SetRows(m.BuildRows())
+	m.Table.SetCurrItem(selected)
 }
 
 func InitSections(ctx *context.ProgramContext) []section.Section {
