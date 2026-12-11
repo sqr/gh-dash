@@ -1,6 +1,7 @@
 package context
 
 import (
+	"image/color"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -45,15 +46,18 @@ type ProgramContext struct {
 	PreviewPosition      string // resolved "right" or "bottom"
 	SidebarOpen          bool
 	HasDarkBackground    bool
-	BackgroundSource     string
-	Config               *config.Config
-	ConfigFlag           string
-	Version              string
-	View                 config.ViewType
-	Error                error
-	StartTask            func(task Task) tea.Cmd
-	Theme                theme.Theme
-	Styles               Styles
+	// TerminalBackground is the background color the terminal reported, or
+	// nil if it didn't.
+	TerminalBackground color.Color
+	BackgroundSource   string
+	Config             *config.Config
+	ConfigFlag         string
+	Version            string
+	View               config.ViewType
+	Error              error
+	StartTask          func(task Task) tea.Cmd
+	Theme              theme.Theme
+	Styles             Styles
 }
 
 func (ctx *ProgramContext) HasGHRepo() bool {

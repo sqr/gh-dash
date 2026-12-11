@@ -880,6 +880,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.BackgroundColorMsg:
 		log.Debugf("Setting markdownStyle in BackgroundColorMsg")
 		m.ctx.HasDarkBackground = msg.IsDark()
+		m.ctx.TerminalBackground = msg.Color
 		m.ctx.BackgroundSource = "bubbletea"
 		log.Debugf(
 			"HasDarkBackground: %t, BackgroundSource: %s",
