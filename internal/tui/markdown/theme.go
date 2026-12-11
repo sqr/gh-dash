@@ -2,7 +2,7 @@ package markdown
 
 import "charm.land/glamour/v2/ansi"
 
-// DarkStyleConfig is the default dark style.
+// CustomDarkStyleConfig is the markdown style for dark terminals.
 var CustomDarkStyleConfig = ansi.StyleConfig{
 	Document: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
@@ -32,49 +32,50 @@ var CustomDarkStyleConfig = ansi.StyleConfig{
 	List: ansi.StyleList{
 		LevelIndent: 2,
 	},
+	// Headings are told apart by style instead of by "#" markers, and each
+	// one is followed by a blank line.
 	Heading: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			BlockSuffix: "",
+			BlockSuffix: "\n",
 			Color:       stringPtr("#666CA6"),
 			Bold:        boolPtr(true),
 		},
 	},
 	H1: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			Prefix: "# ",
-			Color:  stringPtr("255"),
-			Bold:   boolPtr(true),
+			Prefix:          " ",
+			Suffix:          " ",
+			Color:           stringPtr("255"),
+			BackgroundColor: stringPtr("#666CA6"),
+			Bold:            boolPtr(true),
 		},
 	},
 	H2: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			Color:  stringPtr("252"),
-			Prefix: "## ",
+			Color:     stringPtr("255"),
+			Underline: boolPtr(true),
 		},
 	},
 	H3: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			Color:  stringPtr("251"),
-			Prefix: "### ",
+			Color: stringPtr("253"),
 		},
 	},
 	H4: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			Color:  stringPtr("250"),
-			Prefix: "#### ",
+			Color: stringPtr("250"),
 		},
 	},
 	H5: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			Color:  stringPtr("249"),
-			Prefix: "##### ",
+			Color: stringPtr("248"),
 		},
 	},
 	H6: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			Prefix: "###### ",
-			Color:  stringPtr("248"),
+			Color:  stringPtr("246"),
 			Bold:   boolPtr(false),
+			Italic: boolPtr(true),
 		},
 	},
 	Strikethrough: ansi.StylePrimitive{
@@ -123,13 +124,16 @@ var CustomDarkStyleConfig = ansi.StyleConfig{
 		Bold:   boolPtr(true),
 		Format: "",
 	},
+	// Inline code is shown on a background instead of between backticks.
+	// InitializeMarkdownStyle replaces the background with one a little
+	// lighter than the terminal's. The padding uses non-breaking spaces so a
+	// line never breaks inside it.
 	Code: ansi.StyleBlock{
 		StylePrimitive: ansi.StylePrimitive{
-			Color:       stringPtr("#E2E1ED"),
-			Prefix:      "`",
-			Suffix:      "`",
-			BlockPrefix: "",
-			BlockSuffix: "",
+			Color:           stringPtr("#E2E1ED"),
+			BackgroundColor: stringPtr(defaultDarkCodeBackground),
+			Prefix:          "\u00a0",
+			Suffix:          "\u00a0",
 		},
 	},
 	CodeBlock: ansi.StyleCodeBlock{
