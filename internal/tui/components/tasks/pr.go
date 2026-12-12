@@ -20,7 +20,10 @@ type SectionIdentifier struct {
 }
 
 type UpdatePRMsg struct {
-	PrNumber         int
+	PrNumber int
+	// PrUrl identifies the PR: numbers repeat across repositories.
+	PrUrl            string
+	Approved         *bool
 	IsClosed         *bool
 	NewComment       *data.Comment
 	ReadyForReview   *bool
@@ -111,6 +114,7 @@ func ReopenPR(ctx *context.ProgramContext, section SectionIdentifier, pr data.Ro
 		Msg: func(c *exec.Cmd, err error) tea.Msg {
 			return UpdatePRMsg{
 				PrNumber: prNumber,
+				PrUrl:    pr.GetUrl(),
 				IsClosed: new(false),
 			}
 		},
@@ -134,6 +138,7 @@ func ClosePR(ctx *context.ProgramContext, section SectionIdentifier, pr data.Row
 		Msg: func(c *exec.Cmd, err error) tea.Msg {
 			return UpdatePRMsg{
 				PrNumber: prNumber,
+				PrUrl:    pr.GetUrl(),
 				IsClosed: new(true),
 			}
 		},
@@ -157,6 +162,7 @@ func PRReady(ctx *context.ProgramContext, section SectionIdentifier, pr data.Row
 		Msg: func(c *exec.Cmd, err error) tea.Msg {
 			return UpdatePRMsg{
 				PrNumber:       prNumber,
+				PrUrl:          pr.GetUrl(),
 				ReadyForReview: new(true),
 			}
 		},
@@ -194,6 +200,7 @@ func MergePR(ctx *context.ProgramContext, section SectionIdentifier, pr data.Row
 			Err:         err,
 			Msg: UpdatePRMsg{
 				PrNumber: prNumber,
+				PrUrl:    pr.GetUrl(),
 				IsMerged: &isMerged,
 			},
 		}
@@ -256,6 +263,7 @@ func updatePRTask(section SectionIdentifier, pr data.RowData) GitHubTask {
 		Msg: func(c *exec.Cmd, err error) tea.Msg {
 			return UpdatePRMsg{
 				PrNumber: prNumber,
+				PrUrl:    pr.GetUrl(),
 			}
 		},
 	}
@@ -298,6 +306,7 @@ func AssignPR(
 			}
 			return UpdatePRMsg{
 				PrNumber:       prNumber,
+				PrUrl:          pr.GetUrl(),
 				AddedAssignees: &returnedAssignees,
 			}
 		},
@@ -337,6 +346,7 @@ func UnassignPR(
 			}
 			return UpdatePRMsg{
 				PrNumber:         prNumber,
+				PrUrl:            pr.GetUrl(),
 				RemovedAssignees: &returnedAssignees,
 			}
 		},
@@ -367,6 +377,7 @@ func CommentOnPR(
 		Msg: func(c *exec.Cmd, err error) tea.Msg {
 			return UpdatePRMsg{
 				PrNumber: prNumber,
+				PrUrl:    pr.GetUrl(),
 				NewComment: &data.Comment{
 					Author:    struct{ Login string }{Login: ctx.User},
 					Body:      body,
@@ -404,6 +415,8 @@ func ApprovePR(
 		Msg: func(c *exec.Cmd, err error) tea.Msg {
 			return UpdatePRMsg{
 				PrNumber: prNumber,
+				PrUrl:    pr.GetUrl(),
+				Approved: new(err == nil),
 			}
 		},
 	})
@@ -438,7 +451,7 @@ func ApproveWorkflows(
 				SectionId:   section.Id,
 				SectionType: section.Type,
 				Err:         fmt.Errorf("failed to get head SHA: %w", err),
-				Msg:         UpdatePRMsg{PrNumber: prNumber},
+				Msg:         UpdatePRMsg{PrNumber: prNumber, PrUrl: pr.GetUrl()},
 			}
 		}
 		sha := strings.TrimSpace(string(shaOut))
@@ -454,7 +467,7 @@ func ApproveWorkflows(
 				SectionId:   section.Id,
 				SectionType: section.Type,
 				Err:         fmt.Errorf("failed to get workflow runs: %w", err),
-				Msg:         UpdatePRMsg{PrNumber: prNumber},
+				Msg:         UpdatePRMsg{PrNumber: prNumber, PrUrl: pr.GetUrl()},
 			}
 		}
 
@@ -465,7 +478,7 @@ func ApproveWorkflows(
 				SectionId:   section.Id,
 				SectionType: section.Type,
 				Err:         fmt.Errorf("no workflows awaiting approval"),
-				Msg:         UpdatePRMsg{PrNumber: prNumber},
+				Msg:         UpdatePRMsg{PrNumber: prNumber, PrUrl: pr.GetUrl()},
 			}
 		}
 
@@ -496,7 +509,7 @@ func ApproveWorkflows(
 			SectionId:   section.Id,
 			SectionType: section.Type,
 			Err:         lastErr,
-			Msg:         UpdatePRMsg{PrNumber: prNumber},
+			Msg:         UpdatePRMsg{PrNumber: prNumber, PrUrl: pr.GetUrl()},
 		}
 	})
 }

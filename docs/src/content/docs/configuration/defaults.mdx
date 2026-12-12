@@ -278,6 +278,26 @@ A section's own `watch` and `watchRequireGreenCi` settings override these defaul
 
 [`watch`]: /configuration/pr-section/#pr-watcher-watch
 
+### Hide Approved PRs (`hideApproved`)
+
+| Type    | Default |
+| :------ | :-----: |
+| Boolean |  false  |
+
+With `hideApproved` on, PR sections leave out the PRs you've approved, so a list like
+`review-requested:@me` only shows what still needs you. There's no username to configure: GitHub
+reports your own latest review on each PR.
+
+- A PR comes back if your review is requested again, or if your approval is dismissed, for
+  example by new commits on a repository that dismisses stale approvals.
+- When you approve a PR from the dashboard, it leaves the list straight away, and the selection
+  moves to the next PR.
+- Section counts leave hidden PRs out, and the [PR watcher][`watch`] doesn't report them.
+
+A section's own `hideApproved` setting overrides this default. See [PR section `hideApproved`].
+
+[PR section `hideApproved`]: /configuration/pr-section/#hide-approved-prs-hideapproved
+
 ### Default View (`view`)
 
 | Type   |              Options              | Default |

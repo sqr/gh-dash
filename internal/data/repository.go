@@ -5,13 +5,15 @@ import (
 )
 
 type BranchProtectionRules struct {
-	Nodes []struct {
-		RequiredApprovingReviewCount int
-		RequiresApprovingReviews     graphql.Boolean
-		RequiresCodeOwnerReviews     graphql.Boolean
-		RequiresStatusChecks         graphql.Boolean
-		RequiredStatusCheckContexts  []graphql.String
-	}
+	Nodes []BranchProtectionRuleNode
+}
+
+type BranchProtectionRuleNode struct {
+	RequiredApprovingReviewCount int
+	RequiresApprovingReviews     graphql.Boolean
+	RequiresCodeOwnerReviews     graphql.Boolean
+	RequiresStatusChecks         graphql.Boolean
+	RequiredStatusCheckContexts  []graphql.String
 }
 
 type GitHubLogin string

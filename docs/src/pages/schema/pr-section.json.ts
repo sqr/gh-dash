@@ -47,6 +47,12 @@ export function GET() {
             "Only report a new PR once the checks on its latest commit have passed. Overrides defaults.watchRequireGreenCi.",
           type: "boolean",
         },
+        hideApproved: {
+          title: "Hide Approved PRs",
+          description:
+            "Leave out the PRs you've approved, unless your review is requested again. Overrides defaults.hideApproved.",
+          type: "boolean",
+        },
       },
     }),
   );

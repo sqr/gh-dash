@@ -127,6 +127,13 @@ export function GET() {
           minimum: 10,
           default: 60,
         },
+        hideApproved: {
+          title: "Hide Approved PRs",
+          description:
+            "Leave out of PR sections the PRs you've approved, unless your review is requested again. Sections can override this.",
+          type: "boolean",
+          default: false,
+        },
       },
     }),
   );

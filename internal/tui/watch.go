@@ -89,8 +89,12 @@ func (m *Model) checkWatchedSections() tea.Cmd {
 		filters := s.GetFilters()
 		advancedSearch := cfg.UseAdvancedSearch(defaults)
 		requireGreen := cfg.UseWatchRequireGreenCi(defaults)
+		hideApproved := cfg.UseHideApproved(defaults)
 		cmds = append(cmds, func() tea.Msg {
 			prs, err := data.FetchWatchedPullRequests(filters, advancedSearch)
+			if hideApproved {
+				prs = withoutApproved(prs)
+			}
 			return watchResultMsg{
 				section:      s,
 				filters:      filters,
@@ -206,4 +210,17 @@ func (m *Model) clearWatchAlert() tea.Cmd {
 	}
 	m.watch.alerts = nil
 	return tea.Raw(watcher.ClearedStatus())
+}
+
+// withoutApproved leaves out the PRs the user approved, for a section that
+// hides them: they aren't news. If the user's review is requested again,
+// the PR counts as new again.
+func withoutApproved(prs []data.WatchedPullRequest) []data.WatchedPullRequest {
+	kept := make([]data.WatchedPullRequest, 0, len(prs))
+	for _, pr := range prs {
+		if !pr.IsApprovedByViewer() {
+			kept = append(kept, pr)
+		}
+	}
+	return kept
 }
