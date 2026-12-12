@@ -27,6 +27,8 @@ type Dimensions struct {
 
 const (
 	Ellipsis = "…"
+	// LoadingPlaceholder fills a cell whose value is still loading.
+	LoadingPlaceholder = "·"
 	// EmptyCell is the placeholder for a table cell that has no value.
 	EmptyCell = "—"
 

@@ -39,6 +39,7 @@ func TestGetStatusChecksRollup(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Commits: data.LastCommitStatus{
 							Nodes: []struct {
 								Commit struct {
@@ -58,6 +59,7 @@ func TestGetStatusChecksRollup(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Commits: data.LastCommitStatus{
 							Nodes: []struct {
 								Commit struct {
@@ -91,6 +93,7 @@ func TestGetStatusChecksRollup(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Commits: data.LastCommitStatus{
 							Nodes: []struct {
 								Commit struct {
@@ -158,6 +161,7 @@ func TestRenderLabels(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Labels: data.PRLabels{
 							Nodes: []data.Label{},
 						},
@@ -171,6 +175,7 @@ func TestRenderLabels(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Labels: data.PRLabels{
 							Nodes: []data.Label{
 								{Name: "bug", Color: "FF0000"},
@@ -194,6 +199,7 @@ func TestRenderLabels(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Labels: data.PRLabels{
 							Nodes: []data.Label{
 								{Name: "bug", Color: "FF0000"},
@@ -224,6 +230,7 @@ func TestRenderLabels(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Labels: data.PRLabels{
 							Nodes: []data.Label{
 								{Name: "bug", Color: "FF0000"},
@@ -250,6 +257,7 @@ func TestRenderLabels(t *testing.T) {
 			pr: &PullRequest{
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded: true,
 						Labels: data.PRLabels{
 							Nodes: []data.Label{
 								{Name: "bug", Color: "FF0000"},
@@ -326,12 +334,13 @@ func TestRenderLinkedIssues(t *testing.T) {
 		{name: "nil Primary renders the placeholder", data: &Data{}, expected: constants.EmptyCell},
 		{
 			name:     "no linked issues renders the placeholder",
-			data:     &Data{Primary: &data.PullRequestData{}},
+			data:     &Data{Primary: &data.PullRequestData{StatusLoaded: true}},
 			expected: constants.EmptyCell,
 		},
 		{
 			name: "linked issues render their count",
 			data: &Data{Primary: &data.PullRequestData{
+				StatusLoaded: true,
 				LinkedIssues: data.LinkedIssues{TotalCount: 7},
 			}},
 			expected: "7",
@@ -386,7 +395,11 @@ func TestRenderConflicts(t *testing.T) {
 			pr := &PullRequest{
 				Ctx: &context.ProgramContext{Theme: *theme.DefaultTheme},
 				Data: &Data{
-					Primary: &data.PullRequestData{State: tt.state, Mergeable: tt.mergeable},
+					Primary: &data.PullRequestData{
+						StatusLoaded: true,
+						State:        tt.state,
+						Mergeable:    tt.mergeable,
+					},
 				},
 			}
 			if got := ansi.Strip(pr.renderConflicts()); got != tt.expected {
@@ -449,6 +462,7 @@ func TestRenderNumComments(t *testing.T) {
 				Ctx: ctx,
 				Data: &Data{
 					Primary: &data.PullRequestData{
+						StatusLoaded:  true,
 						Comments:      data.Comments{TotalCount: tt.comments},
 						ReviewThreads: data.ReviewThreads{TotalCount: len(tt.threads.Nodes)},
 					},
@@ -470,5 +484,38 @@ func TestRenderNumComments(t *testing.T) {
 
 	if got := (&PullRequest{Ctx: &context.ProgramContext{}}).renderNumComments(); got != "-" {
 		t.Errorf("renderNumComments() with nil Data = %q, want %q", got, "-")
+	}
+}
+
+func TestStatusCellsShowPlaceholderUntilStatusLoads(t *testing.T) {
+	pending := &PullRequest{
+		Ctx: &context.ProgramContext{},
+		Data: &Data{Primary: &data.PullRequestData{
+			State:    "OPEN",
+			Comments: data.Comments{TotalCount: 3},
+		}},
+	}
+	cells := map[string]func() string{
+		"linked issues": pending.renderLinkedIssues,
+		"comments":      pending.renderNumComments,
+		"review":        pending.renderReviewStatus,
+		"ci":            pending.renderCiStatus,
+		"conflicts":     pending.renderConflicts,
+		"lines":         func() string { return pending.RenderLines(false) },
+	}
+	for name, render := range cells {
+		if got := ansi.Strip(render()); got != constants.LoadingPlaceholder {
+			t.Errorf(
+				"%s cell = %q while the status loads, want %q",
+				name,
+				got,
+				constants.LoadingPlaceholder,
+			)
+		}
+	}
+
+	pending.Data.Primary.StatusLoaded = true
+	if got := ansi.Strip(pending.renderNumComments()); got != "3" {
+		t.Errorf("comments cell = %q once loaded, want %q", got, "3")
 	}
 }

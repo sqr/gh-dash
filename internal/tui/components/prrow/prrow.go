@@ -26,12 +26,25 @@ type PullRequest struct {
 	ShowAuthorIcon bool
 }
 
+// statusPending is whether the PR's status (CI, reviews, mergeability,
+// counts) is still loading. Its cells show a placeholder until it arrives.
+func (pr *PullRequest) statusPending() bool {
+	return pr.Data != nil && pr.Data.Primary != nil && !pr.Data.Primary.StatusLoaded
+}
+
+func (pr *PullRequest) renderPending() string {
+	return pr.Ctx.Styles.Common.FaintTextStyle.Render(constants.LoadingPlaceholder)
+}
+
 func (pr *PullRequest) getTextStyle() lipgloss.Style {
 	return components.GetIssueTextStyle(pr.Ctx)
 }
 
 // renderLinkedIssues renders the number of issues the PR fixes -- or the empty-cell placeholder, if it fixes none.
 func (pr *PullRequest) renderLinkedIssues() string {
+	if pr.statusPending() {
+		return pr.renderPending()
+	}
 	if pr.Data == nil || pr.Data.Primary == nil || pr.Data.Primary.LinkedIssues.TotalCount == 0 {
 		return components.RenderEmptyCell(pr.Ctx)
 	}
@@ -52,6 +65,9 @@ func (pr *PullRequest) HasConflicts() bool {
 // renderConflicts renders a warning icon if the PR has conflicts with its base branch -- or the empty-cell
 // placeholder, if it doesn't.
 func (pr *PullRequest) renderConflicts() string {
+	if pr.statusPending() {
+		return pr.renderPending()
+	}
 	if !pr.HasConflicts() {
 		return components.RenderEmptyCell(pr.Ctx)
 	}
@@ -71,6 +87,9 @@ func (pr *PullRequest) UnresolvedThreads() int {
 // it has none. If any of those threads are unresolved, their number comes first, in the warning color: "1/5" is 1
 // unresolved thread out of 5 comments and threads.
 func (pr *PullRequest) renderNumComments() string {
+	if pr.statusPending() {
+		return pr.renderPending()
+	}
 	if pr.Data == nil || pr.Data.Primary == nil {
 		return "-"
 	}
@@ -96,6 +115,9 @@ func (pr *PullRequest) renderNumComments() string {
 }
 
 func (pr *PullRequest) renderReviewStatus() string {
+	if pr.statusPending() {
+		return pr.renderPending()
+	}
 	if pr.Data.Primary == nil {
 		return "-"
 	}
@@ -163,6 +185,9 @@ func (pr *PullRequest) GetStatusChecksRollup() checks.CommitState {
 }
 
 func (pr *PullRequest) renderCiStatus() string {
+	if pr.statusPending() {
+		return pr.renderPending()
+	}
 	if pr.Data.Primary == nil {
 		return "-"
 	}
@@ -186,6 +211,9 @@ func (pr *PullRequest) renderCiStatus() string {
 }
 
 func (pr *PullRequest) RenderLines(isSelected bool) string {
+	if pr.statusPending() {
+		return pr.renderPending()
+	}
 	if pr.Data.Primary == nil {
 		return "-"
 	}

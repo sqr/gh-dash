@@ -23,7 +23,33 @@ type WatchedPullRequest struct {
 	Repository struct {
 		NameWithOwner string
 	}
-	Commits LastCommitStatus `graphql:"commits(last: 1)"`
+	Commits            LastCommitStatus `graphql:"commits(last: 1)"`
+	ViewerLatestReview struct {
+		State string
+	}
+	ReviewRequests struct {
+		Nodes []struct {
+			RequestedReviewer struct {
+				User struct {
+					IsViewer bool
+				} `graphql:"... on User"`
+			}
+		}
+	} `graphql:"reviewRequests(first: 20)"`
+}
+
+// IsApprovedByViewer is whether the viewer approved the PR and their review
+// hasn't been requested again since. See PullRequestData.IsApprovedByViewer.
+func (pr WatchedPullRequest) IsApprovedByViewer() bool {
+	if pr.ViewerLatestReview.State != "APPROVED" {
+		return false
+	}
+	for _, request := range pr.ReviewRequests.Nodes {
+		if request.RequestedReviewer.User.IsViewer {
+			return false
+		}
+	}
+	return true
 }
 
 // CiState is the combined state of the checks on the PR's latest commit,

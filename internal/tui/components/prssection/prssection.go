@@ -33,6 +33,9 @@ type Model struct {
 
 	// keepDetailsOnRefresh is set by ResetForRefresh for the next first page.
 	keepDetailsOnRefresh bool
+	// hiddenCount is how many of the fetched PRs hideApproved left out.
+	hiddenCount int
+	loads       backgroundLoads
 }
 
 func NewModel(
@@ -165,7 +168,7 @@ func (m *Model) Update(msg tea.Msg) (section.Section, tea.Cmd) {
 
 	case tasks.UpdatePRMsg:
 		for i, currPr := range m.Prs {
-			if currPr.Primary.Number != msg.PrNumber {
+			if !isUpdatedPr(currPr, msg) {
 				continue
 			}
 
@@ -198,6 +201,14 @@ func (m *Model) Update(msg tea.Msg) (section.Section, tea.Cmd) {
 				currPr.Primary.State = "MERGED"
 				currPr.Primary.Mergeable = ""
 			}
+			if msg.Approved != nil && *msg.Approved {
+				currPr.Primary.ViewerLatestReviewState = "APPROVED"
+				currPr.Primary.ViewerReviewRequested = false
+				if m.hidesApproved() {
+					m.removePr(i)
+					break
+				}
+			}
 			m.Prs[i] = currPr
 			m.SetIsLoading(false)
 			m.Table.SetRows(m.BuildRows())
@@ -206,17 +217,28 @@ func (m *Model) Update(msg tea.Msg) (section.Section, tea.Cmd) {
 
 	case SectionPullRequestsFetchedMsg:
 		if m.LastFetch.TaskId == msg.TaskId {
-			if m.PageInfo != nil {
-				m.Prs = append(m.Prs, msg.Prs...)
-				m.Table.SetRows(m.BuildRows())
-			} else {
-				m.replaceRows(msg.Prs)
+			firstPage := m.PageInfo == nil
+			if firstPage {
+				m.hiddenCount = 0
 			}
-			m.TotalCount = msg.TotalCount
+			prs := m.withoutHidden(msg.Prs)
+			if firstPage {
+				m.replaceRows(prs)
+			} else {
+				m.Prs = append(m.Prs, prs...)
+				m.Table.SetRows(m.BuildRows())
+			}
+			m.TotalCount = max(msg.TotalCount-m.hiddenCount, len(m.Prs))
 			m.PageInfo = &msg.PageInfo
 			m.SetIsLoading(false)
 			m.Table.SetLastUpdated(time.Now())
 			m.UpdateTotalItemsCount(m.TotalCount)
+			cmd = m.queueBackgroundLoads(prs, firstPage)
+		}
+
+	case BackgroundLoadMsg:
+		if msg.SectionId == m.Id {
+			cmd = m.onBackgroundLoad(msg)
 		}
 	}
 
@@ -235,7 +257,7 @@ func (m *Model) Update(msg tea.Msg) (section.Section, tea.Cmd) {
 
 func (m *Model) EnrichPR(data data.EnrichedPullRequestData) {
 	for i, currPr := range m.Prs {
-		if currPr.Primary.Number != data.Number {
+		if currPr.Primary.Url != data.Url {
 			continue
 		}
 
@@ -519,7 +541,7 @@ func (m *Model) FetchNextPageSectionRows() []tea.Cmd {
 			limit = &m.Ctx.Config.Defaults.PrsLimit
 		}
 
-		res, err := data.FetchPullRequests(
+		res, err := data.SearchPullRequests(
 			m.GetFilters(),
 			section.RefreshLimit(*limit, shown),
 			m.PageInfo,
@@ -580,19 +602,23 @@ func (m *Model) replaceRows(prs []prrow.Data) {
 		selectedUrl = row.GetUrl()
 	}
 
-	if m.keepDetailsOnRefresh {
-		previous := make(map[string]prrow.Data, len(m.Prs))
-		for _, pr := range m.Prs {
-			if pr.IsEnriched && pr.Primary != nil {
-				previous[pr.Primary.Url] = pr
-			}
+	previous := make(map[string]prrow.Data, len(m.Prs))
+	for _, pr := range m.Prs {
+		if pr.Primary != nil {
+			previous[pr.Primary.Url] = pr
 		}
-		for i, pr := range prs {
-			old, ok := previous[pr.Primary.Url]
-			if ok && old.Primary.UpdatedAt.Equal(pr.Primary.UpdatedAt) {
-				prs[i].Enriched = old.Enriched
-				prs[i].IsEnriched = true
-			}
+	}
+	for i, pr := range prs {
+		old, ok := previous[pr.Primary.Url]
+		if !ok {
+			continue
+		}
+		// Show the status from before until the fresh one arrives.
+		pr.Primary.CopyStatusFrom(*old.Primary)
+		if m.keepDetailsOnRefresh && old.IsEnriched &&
+			old.Primary.UpdatedAt.Equal(pr.Primary.UpdatedAt) {
+			prs[i].Enriched = old.Enriched
+			prs[i].IsEnriched = true
 		}
 	}
 	m.keepDetailsOnRefresh = false
@@ -608,6 +634,67 @@ func (m *Model) replaceRows(prs []prrow.Data) {
 	m.Prs = prs
 	m.Table.SetRows(m.BuildRows())
 	m.Table.SetCurrItem(selected)
+}
+
+func (m *Model) hidesApproved() bool {
+	if m.Ctx == nil || m.Ctx.Config == nil {
+		return false
+	}
+	return m.Config.UseHideApproved(m.Ctx.Config.Defaults)
+}
+
+// withoutHidden leaves out the PRs the section hides, counting them.
+func (m *Model) withoutHidden(prs []prrow.Data) []prrow.Data {
+	if !m.hidesApproved() {
+		return prs
+	}
+	shown := make([]prrow.Data, 0, len(prs))
+	for _, pr := range prs {
+		if pr.Primary != nil && pr.Primary.IsApprovedByViewer() {
+			m.hiddenCount++
+			continue
+		}
+		shown = append(shown, pr)
+	}
+	return shown
+}
+
+// removePr takes the PR at index i out of the list, as when the user
+// approved it. If it was selected, the selection moves to the PR that took
+// its place.
+func (m *Model) removePr(i int) {
+	selectedUrl := ""
+	if row := m.GetCurrRow(); row != nil {
+		selectedUrl = row.GetUrl()
+	}
+
+	m.Prs = append(m.Prs[:i:i], m.Prs[i+1:]...)
+	m.hiddenCount++
+	m.TotalCount = max(m.TotalCount-1, len(m.Prs))
+	m.UpdateTotalItemsCount(m.TotalCount)
+
+	selected := i
+	for j, pr := range m.Prs {
+		if pr.Primary.Url == selectedUrl {
+			selected = j
+			break
+		}
+	}
+	m.Table.SetRows(m.BuildRows())
+	m.Table.SetCurrItem(selected)
+}
+
+// isUpdatedPr is whether the update is about the PR. Updates name the PR by
+// URL, since PR numbers repeat across repositories; an update without a URL
+// falls back to the number.
+func isUpdatedPr(pr prrow.Data, msg tasks.UpdatePRMsg) bool {
+	if pr.Primary == nil {
+		return false
+	}
+	if msg.PrUrl != "" {
+		return pr.Primary.Url == msg.PrUrl
+	}
+	return pr.Primary.Number == msg.PrNumber
 }
 
 func InitSections(ctx *context.ProgramContext) []section.Section {

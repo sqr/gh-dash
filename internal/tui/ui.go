@@ -797,6 +797,18 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			cmds = append(cmds, m.onSectionRowsFetched(msg, selectedUrl))
 		}
 
+	case prssection.BackgroundLoadMsg:
+		cmds = append(cmds, m.updateSection(msg.SectionId, prssection.SectionType, msg))
+		// The preview shows the selected PR's status and details, so it's
+		// redrawn when they arrive. It isn't reset: the user may be reading.
+		if curr := m.getCurrSection(); m.ctx.View == config.PRsView && curr != nil &&
+			curr.GetType() == prssection.SectionType && curr.GetId() == msg.SectionId {
+			cmds = append(cmds, m.syncSidebar())
+		}
+		// Only the section it's for may see it: every other message also goes
+		// to the section on screen below, which would count it twice.
+		return m, tea.Batch(cmds...)
+
 	case prview.EnrichedPrMsg:
 		if msg.Err == nil {
 			m.prView.SetEnrichedPR(msg.Data)

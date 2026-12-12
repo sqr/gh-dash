@@ -15,6 +15,8 @@ Defines a section in the dashboard's PRs view.
   [`defaults.advancedSearch`] setting.
 - When you define [`watch`] or `watchRequireGreenCi` for a section, that value overrides the
   matching [`defaults` setting][defaults-watch].
+- When you define [`hideApproved`] for a section, that value overrides the
+  [`defaults.hideApproved`] setting.
 
 [`title`]: #pr-title-title
 [`filters`]: #pr-filters-filters
@@ -23,6 +25,8 @@ Defines a section in the dashboard's PRs view.
 [`advancedSearch`]: #pr-advanced-search-advancedsearch
 [`watch`]: #pr-watcher-watch
 [defaults-watch]: /configuration/defaults/#pr-watcher-watch-watchrequiregreenci-watchintervalseconds
+[`hideApproved`]: #hide-approved-prs-hideapproved
+[`defaults.hideApproved`]: /configuration/defaults/#hide-approved-prs-hideapproved
 [`defaults.advancedSearch`]: /configuration/defaults/#advanced-search-advancedsearch
 [`defaults.prsLimit`]: /configuration/defaults/#pr-fetch-limit
 [`defaults.layout.pr`]: /configuration/defaults/#layout-options-layout
@@ -137,6 +141,23 @@ the new PR's checks have passed.
 
 For how often the dashboard checks and when a PR counts as new, see the
 [`defaults` settings][defaults-watch].
+
+## Hide Approved PRs (`hideApproved`)
+
+| Type    | Default |
+| :------ | :-----: |
+| Boolean |  false  |
+
+With `hideApproved` on, the section leaves out the PRs you've approved, unless your review is
+requested again. A PR you approve from the dashboard leaves the list straight away.
+
+```yaml
+- title: Needs my review
+  filters: is:open review-requested:@me
+  hideApproved: true
+```
+
+For the details, see the [`defaults.hideApproved`] setting.
 
 [01]: https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests
 [fetch interval]: /configuration/defaults/#refetch-interval-in-minutes-refetchintervalminutes

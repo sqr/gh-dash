@@ -38,6 +38,7 @@ func (cfg PrsSectionConfig) ToSectionConfig() SectionConfig {
 
 		Watch:               cfg.Watch,
 		WatchRequireGreenCi: cfg.WatchRequireGreenCi,
+		HideApproved:        cfg.HideApproved,
 	}
 }
 
@@ -103,4 +104,13 @@ func TruncateCommand(cmd string) string {
 		return cmd[:30] + "..."
 	}
 	return cmd
+}
+
+// UseHideApproved reports whether the section leaves out the PRs the user
+// has approved. A value set on the section overrides the default.
+func (cfg SectionConfig) UseHideApproved(defaults Defaults) bool {
+	if cfg.HideApproved != nil {
+		return *cfg.HideApproved
+	}
+	return defaults.HideApproved
 }

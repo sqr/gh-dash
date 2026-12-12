@@ -87,6 +87,7 @@ func testPrUrl(number int) string {
 
 func testPr(number int) prrow.Data {
 	return prrow.Data{Primary: &data.PullRequestData{
+		Id:        fmt.Sprintf("PR_%d", number),
 		Number:    number,
 		Title:     fmt.Sprintf("PR %d", number),
 		Url:       testPrUrl(number),
@@ -254,8 +255,12 @@ func TestManualRefreshKeepsRowsOnScreen(t *testing.T) {
 func TestWatchRefreshKeepsDetailsOfUnchangedPrs(t *testing.T) {
 	m, _, review := newWatchTestModel(t)
 	deliverPage(m, review, testPr(1), testPr(2))
-	review.EnrichPR(data.EnrichedPullRequestData{Number: 1, Body: "details of 1"})
-	review.EnrichPR(data.EnrichedPullRequestData{Number: 2, Body: "details of 2"})
+	review.EnrichPR(
+		data.EnrichedPullRequestData{Number: 1, Url: testPrUrl(1), Body: "details of 1"},
+	)
+	review.EnrichPR(
+		data.EnrichedPullRequestData{Number: 2, Url: testPrUrl(2), Body: "details of 2"},
+	)
 	watchFinds(m, review, 1, 2)
 	watchFinds(m, review, 3, 1, 2)
 
@@ -273,7 +278,9 @@ func TestManualRefreshDropsDetails(t *testing.T) {
 	m, _, review := newWatchTestModel(t)
 	m.setCurrSectionId(review.Id)
 	deliverPage(m, review, testPr(1))
-	review.EnrichPR(data.EnrichedPullRequestData{Number: 1, Body: "details of 1"})
+	review.EnrichPR(
+		data.EnrichedPullRequestData{Number: 1, Url: testPrUrl(1), Body: "details of 1"},
+	)
 
 	m.Update(keyRefresh)
 	deliverPage(m, review, testPr(1))
@@ -285,7 +292,9 @@ func TestWatchRefreshLeavesThePreviewWhereItWas(t *testing.T) {
 	m, _, review := newWatchTestModel(t)
 	m.setCurrSectionId(review.Id)
 	deliverPage(m, review, testPr(1))
-	review.EnrichPR(data.EnrichedPullRequestData{Number: 1, Body: "details of 1"})
+	review.EnrichPR(
+		data.EnrichedPullRequestData{Number: 1, Url: testPrUrl(1), Body: "details of 1"},
+	)
 	m.syncSidebar()
 	m.prView.GoToActivityTab()
 	activity := m.prView.SelectedTab()

@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net/http"
@@ -64,7 +65,13 @@ type EnrichedPullRequestData struct {
 	Files              ChangedFiles `graphql:"files(first: 20)"`
 }
 
+// PullRequestData is a PR as the PR list shows it. It's loaded in two steps:
+// the list query (SearchPullRequests) fetches what GitHub returns quickly,
+// and FetchPullRequestStatuses fetches the rest, which GitHub computes for
+// each PR and can take seconds per PR on busy repositories. StatusLoaded
+// says whether the second step's fields are filled in.
 type PullRequestData struct {
+	Id     string
 	Number int
 	Title  string
 	Author struct {
@@ -100,6 +107,162 @@ type PullRequestData struct {
 	MergeStateStatus MergeStateStatus `graphql:"mergeStateStatus"`
 	// LinkedIssues is the issues the PR will close when merged, or that it closed.
 	LinkedIssues LinkedIssues `graphql:"closingIssuesReferences"`
+
+	// ViewerLatestReviewState is the state of the viewer's latest review of
+	// the PR, such as APPROVED, or empty if they haven't reviewed it.
+	ViewerLatestReviewState string
+	// ViewerReviewRequested is whether the viewer's review is requested,
+	// personally rather than through a team, and not given yet.
+	ViewerReviewRequested bool
+	// StatusLoaded is whether the fields FetchPullRequestStatuses fetches
+	// are filled in.
+	StatusLoaded bool
+}
+
+// IsApprovedByViewer is whether the viewer approved the PR and their review
+// hasn't been requested again since. An approval that was dismissed doesn't
+// count.
+func (data PullRequestData) IsApprovedByViewer() bool {
+	return data.ViewerLatestReviewState == "APPROVED" && !data.ViewerReviewRequested
+}
+
+// pullRequestListNode is what the PR list query fetches for each PR: the
+// fields GitHub can return quickly.
+type pullRequestListNode struct {
+	Id                string
+	Number            int
+	Title             string
+	Author            struct{ Login string }
+	AuthorAssociation string
+	UpdatedAt         time.Time
+	CreatedAt         time.Time
+	Url               string
+	State             string
+	HeadRefName       string
+	BaseRefName       string
+	IsDraft           bool
+	Repository        struct {
+		Name          string
+		Owner         Owner
+		NameWithOwner string
+		IsArchived    bool
+	}
+	Assignees          Assignees `graphql:"assignees(first: 3)"`
+	Labels             PRLabels  `graphql:"labels(first: 6)"`
+	ViewerLatestReview struct {
+		State string
+	}
+	ReviewRequests struct {
+		TotalCount int
+		Nodes      []struct {
+			RequestedReviewer struct {
+				User struct {
+					IsViewer bool
+				} `graphql:"... on User"`
+			}
+		}
+	} `graphql:"reviewRequests(first: 20)"`
+}
+
+func (n pullRequestListNode) toPullRequestData() PullRequestData {
+	pr := PullRequestData{
+		Id:                      n.Id,
+		Number:                  n.Number,
+		Title:                   n.Title,
+		Author:                  n.Author,
+		AuthorAssociation:       n.AuthorAssociation,
+		UpdatedAt:               n.UpdatedAt,
+		CreatedAt:               n.CreatedAt,
+		Url:                     n.Url,
+		State:                   n.State,
+		HeadRefName:             n.HeadRefName,
+		BaseRefName:             n.BaseRefName,
+		IsDraft:                 n.IsDraft,
+		Assignees:               n.Assignees,
+		Labels:                  n.Labels,
+		ViewerLatestReviewState: n.ViewerLatestReview.State,
+		ReviewRequests:          ReviewRequestsNumber{TotalCount: n.ReviewRequests.TotalCount},
+	}
+	pr.Repository.Name = n.Repository.Name
+	pr.Repository.Owner = n.Repository.Owner
+	pr.Repository.NameWithOwner = n.Repository.NameWithOwner
+	pr.Repository.IsArchived = n.Repository.IsArchived
+	for _, request := range n.ReviewRequests.Nodes {
+		if request.RequestedReviewer.User.IsViewer {
+			pr.ViewerReviewRequested = true
+		}
+	}
+	return pr
+}
+
+// PullRequestStatus is the part of a PR that GitHub computes for each PR,
+// fetched by FetchPullRequestStatuses after the list.
+type PullRequestStatus struct {
+	Id               string
+	ReviewDecision   string
+	Mergeable        string
+	MergeStateStatus MergeStateStatus `graphql:"mergeStateStatus"`
+	IsInMergeQueue   bool
+	Additions        int
+	Deletions        int
+	HeadRepository   struct {
+		Name string
+	}
+	HeadRef struct {
+		Name string
+	}
+	Repository struct {
+		BranchProtectionRules BranchProtectionRules `graphql:"branchProtectionRules(first: 1)"`
+	}
+	Comments      Comments         `graphql:"comments"`
+	ReviewThreads ReviewThreads    `graphql:"reviewThreads"`
+	Reviews       ReviewsNumber    `graphql:"reviews"`
+	Commits       LastCommitStatus `graphql:"commits(last: 1)"`
+	LinkedIssues  LinkedIssues     `graphql:"closingIssuesReferences"`
+}
+
+// ApplyStatus fills in the fields FetchPullRequestStatuses fetched.
+func (data *PullRequestData) ApplyStatus(status PullRequestStatus) {
+	data.ReviewDecision = status.ReviewDecision
+	data.Mergeable = status.Mergeable
+	data.MergeStateStatus = status.MergeStateStatus
+	data.IsInMergeQueue = status.IsInMergeQueue
+	data.Additions = status.Additions
+	data.Deletions = status.Deletions
+	data.HeadRepository = status.HeadRepository
+	data.HeadRef = status.HeadRef
+	data.Repository.BranchProtectionRules = status.Repository.BranchProtectionRules
+	data.Comments = status.Comments
+	data.ReviewThreads = status.ReviewThreads
+	data.Reviews = status.Reviews
+	data.Commits = status.Commits
+	data.LinkedIssues = status.LinkedIssues
+	data.StatusLoaded = true
+}
+
+// CopyStatusFrom fills in the fields FetchPullRequestStatuses fetches from an
+// earlier copy of the same PR, so a reloaded PR shows them until fresh ones
+// arrive.
+func (data *PullRequestData) CopyStatusFrom(old PullRequestData) {
+	if !old.StatusLoaded {
+		return
+	}
+	var status PullRequestStatus
+	status.ReviewDecision = old.ReviewDecision
+	status.Mergeable = old.Mergeable
+	status.MergeStateStatus = old.MergeStateStatus
+	status.IsInMergeQueue = old.IsInMergeQueue
+	status.Additions = old.Additions
+	status.Deletions = old.Deletions
+	status.HeadRepository = old.HeadRepository
+	status.HeadRef = old.HeadRef
+	status.Repository.BranchProtectionRules = old.Repository.BranchProtectionRules
+	status.Comments = old.Comments
+	status.ReviewThreads = old.ReviewThreads
+	status.Reviews = old.Reviews
+	status.Commits = old.Commits
+	status.LinkedIssues = old.LinkedIssues
+	data.ApplyStatus(status)
 }
 
 type LinkedIssues struct {
@@ -492,6 +655,8 @@ func (e EnrichedPullRequestData) ToPullRequestData() PullRequestData {
 		Assignees:         e.Assignees,
 		IsDraft:           e.IsDraft,
 		Labels:            e.Labels,
+		// The enriched data is shown instead of the list's status fields.
+		StatusLoaded: true,
 		// Note: Comments, ReviewThreads, Reviews, ReviewRequests, Commits
 		// have different types in EnrichedPullRequestData vs PullRequestData
 		// We leave them as zero values since the enriched data will be used instead
@@ -560,7 +725,74 @@ func ensureSearchClient() error {
 	return err
 }
 
+// FetchPullRequests searches PRs and fetches each one's status too, which
+// can take seconds per PR. To show a list quickly, use SearchPullRequests and
+// FetchPullRequestStatuses instead.
 func FetchPullRequests(
+	query string,
+	limit int,
+	pageInfo *PageInfo,
+	advancedSearch bool,
+) (PullRequestsResponse, error) {
+	res, err := SearchPullRequests(query, limit, pageInfo, advancedSearch)
+	if err != nil || len(res.Prs) == 0 {
+		return res, err
+	}
+	ids := make([]string, 0, len(res.Prs))
+	for _, pr := range res.Prs {
+		ids = append(ids, pr.Id)
+	}
+	statuses, err := FetchPullRequestStatuses(ids)
+	if err != nil {
+		return PullRequestsResponse{}, err
+	}
+	for i := range res.Prs {
+		if status, ok := statuses[res.Prs[i].Id]; ok {
+			res.Prs[i].ApplyStatus(status)
+		}
+	}
+	return res, nil
+}
+
+// statusTimeout bounds one FetchPullRequestStatuses request. GitHub gives up
+// on a query after about 10 seconds itself.
+const statusTimeout = 30 * time.Second
+
+// FetchPullRequestStatuses fetches the status fields of the PRs with the
+// given node ids, by id.
+func FetchPullRequestStatuses(ids []string) (map[string]PullRequestStatus, error) {
+	if err := ensureSearchClient(); err != nil {
+		return nil, err
+	}
+
+	var queryResult struct {
+		Nodes []struct {
+			PullRequest PullRequestStatus `graphql:"... on PullRequest"`
+		} `graphql:"nodes(ids: $ids)"`
+	}
+	variables := map[string]any{
+		"ids": ids,
+	}
+	log.Debug("Fetching PR statuses", "count", len(ids))
+	ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
+	defer cancel()
+	err := client.QueryWithContext(ctx, "FetchPullRequestStatuses", &queryResult, variables)
+	if err != nil {
+		return nil, err
+	}
+
+	statuses := make(map[string]PullRequestStatus, len(queryResult.Nodes))
+	for _, node := range queryResult.Nodes {
+		if node.PullRequest.Id != "" {
+			statuses[node.PullRequest.Id] = node.PullRequest
+		}
+	}
+	return statuses, nil
+}
+
+// SearchPullRequests searches PRs, fetching only what GitHub returns quickly.
+// The PRs' status fields are left out: see FetchPullRequestStatuses.
+func SearchPullRequests(
 	query string,
 	limit int,
 	pageInfo *PageInfo,
@@ -574,7 +806,7 @@ func FetchPullRequests(
 	var queryResult struct {
 		Search struct {
 			Nodes []struct {
-				PullRequest PullRequestData `graphql:"... on PullRequest"`
+				PullRequest pullRequestListNode `graphql:"... on PullRequest"`
 			}
 			IssueCount int
 			PageInfo   PageInfo
@@ -605,7 +837,7 @@ func FetchPullRequests(
 
 	prs := make([]PullRequestData, 0, len(queryResult.Search.Nodes))
 	for _, node := range queryResult.Search.Nodes {
-		prs = append(prs, node.PullRequest)
+		prs = append(prs, node.PullRequest.toPullRequestData())
 	}
 
 	return PullRequestsResponse{
