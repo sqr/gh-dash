@@ -3,6 +3,7 @@
     "search": {
       "nodes": [
         {
+          "id": "PR_test_998",
           "number": 998,
           "title": "feat: sync notifications’ done state with GitHub",
           "author": {
@@ -13,17 +14,14 @@
           "createdAt": "2026-12-12T11:12:53Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/998",
           "state": "OPEN",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 268,
-          "deletions": 732,
           "headRefName": "feat/notifications-is-done",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "feat/notifications-is-done"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -31,48 +29,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 0
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "CLEAN",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_994",
           "number": 994,
           "title": "feat: add a commits column to the PR dashboard",
           "author": {
@@ -83,17 +49,14 @@
           "createdAt": "2026-12-02T20:25:37Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/994",
           "state": "OPEN",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 99,
-          "deletions": 1,
           "headRefName": "feat/commits-column",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "feat/commits-column"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -101,48 +64,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 1
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "CLEAN",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_891",
           "number": 891,
           "title": "feat(prview): PR review-comment threading, diff hunks, and web-parity activity (closes #852)",
           "author": {
@@ -153,17 +84,14 @@
           "createdAt": "2026-05-19T22:58:48Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/891",
           "state": "CLOSED",
-          "mergeable": "CONFLICTING",
-          "reviewDecision": null,
-          "additions": 981,
-          "deletions": 119,
           "headRefName": "feat/pr-comment-threading",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": true,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "feat/pr-comment-threading"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -171,48 +99,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 2
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 1
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": true,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "DIRTY",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_989",
           "number": 989,
           "title": "feat: show issue types, linked counts, conflicts, and unresolved threads",
           "author": {
@@ -223,64 +119,31 @@
           "createdAt": "2026-11-20T20:40:48Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/989",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": "APPROVED",
-          "additions": 1123,
-          "deletions": 52,
           "headRefName": "feat/issue-type",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 7
-          },
-          "reviewThreads": {
-            "totalCount": 1
-          },
-          "reviews": {
-            "totalCount": 3
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_988",
           "number": 988,
           "title": "fix: don't show QUEUED with totalCount == 0",
           "author": {
@@ -291,17 +154,14 @@
           "createdAt": "2026-11-17T12:35:39Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/988",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": "APPROVED",
-          "additions": 52,
-          "deletions": 18,
           "headRefName": "issue-959",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "issue-959"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -309,48 +169,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 0
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 1
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_987",
           "number": 987,
           "title": "don't show PENDING with totalCount == 0",
           "author": {
@@ -361,17 +189,14 @@
           "createdAt": "2026-11-17T12:30:15Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/987",
           "state": "CLOSED",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 52,
-          "deletions": 18,
           "headRefName": "main",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "main"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -379,48 +204,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 2
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "CLEAN",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_985",
           "number": 985,
           "title": "ci: fix sponsors",
           "author": {
@@ -431,64 +224,31 @@
           "createdAt": "2026-11-14T13:09:18Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/985",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": null,
-          "additions": 1,
-          "deletions": 2,
           "headRefName": "dlvhdr/fix-sponsors-ci",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 0
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_963",
           "number": 963,
           "title": "feat: show stacked pull reqests",
           "author": {
@@ -499,17 +259,14 @@
           "createdAt": "2026-09-21T17:14:45Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/963",
           "state": "OPEN",
-          "mergeable": "CONFLICTING",
-          "reviewDecision": null,
-          "additions": 922,
-          "deletions": 32,
           "headRefName": "feat/pr-stacks",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "feat/pr-stacks"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -517,48 +274,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 1
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "DIRTY",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_958",
           "number": 958,
           "title": "fix: prevent loadSuggestions when repo not set",
           "author": {
@@ -569,17 +294,14 @@
           "createdAt": "2026-08-31T14:05:39Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/958",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": null,
-          "additions": 8,
-          "deletions": 0,
           "headRefName": "main",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "main"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -587,48 +309,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 1
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_965",
           "number": 965,
           "title": "fix: style the footer according to the configured styles",
           "author": {
@@ -639,64 +329,31 @@
           "createdAt": "2026-10-09T09:15:23Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/965",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": "APPROVED",
-          "additions": 15,
-          "deletions": 1,
           "headRefName": "maxmoehl/style-status-bar",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 1
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 1
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_972",
           "number": 972,
           "title": "fix: truncate long titles properly",
           "author": {
@@ -707,64 +364,31 @@
           "createdAt": "2026-10-16T11:17:47Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/972",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": null,
-          "additions": 10,
-          "deletions": 5,
           "headRefName": "dlvhdr/truncate-long-titles-properly",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 0
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_971",
           "number": 971,
           "title": "change filters",
           "author": {
@@ -775,64 +399,31 @@
           "createdAt": "2026-10-15T07:57:33Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/971",
           "state": "CLOSED",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 2,
-          "deletions": 1,
           "headRefName": "config/develop-config",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash-plus"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 2
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "FAILURE"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNSTABLE",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_967",
           "number": 967,
           "title": "fix(prview): ignore never-dispatched check suites without check runs",
           "author": {
@@ -843,17 +434,14 @@
           "createdAt": "2026-10-10T03:46:13Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/967",
           "state": "OPEN",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 153,
-          "deletions": 0,
           "headRefName": "fix-issue-959",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "fix-issue-959"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -861,48 +449,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 1
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "FAILURE"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNSTABLE",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_966",
           "number": 966,
           "title": "fix: bad heights after logo shrink",
           "author": {
@@ -913,64 +469,31 @@
           "createdAt": "2026-10-09T14:21:22Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/966",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": null,
-          "additions": 6,
-          "deletions": 6,
           "headRefName": "dlvhdr/fix-heights",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 0
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_964",
           "number": 964,
           "title": "Support sub-issues hierarchy and details view",
           "author": {
@@ -981,17 +504,14 @@
           "createdAt": "2026-10-05T02:17:00Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/964",
           "state": "CLOSED",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 915,
-          "deletions": 1,
           "headRefName": "fix-issue-961",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "fix-issue-961"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -999,48 +519,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 2
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "FAILURE"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNSTABLE",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_962",
           "number": 962,
           "title": "feat: ability to add/delete scratch sections",
           "author": {
@@ -1051,64 +539,31 @@
           "createdAt": "2026-09-21T13:19:16Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/962",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": null,
-          "additions": 707,
-          "deletions": 412,
           "headRefName": "dlvhdr/dynamic-scratch-sections",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 0
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_957",
           "number": 957,
           "title": "fix(search): use advanced search for OR/parentheses support",
           "author": {
@@ -1119,17 +574,14 @@
           "createdAt": "2026-08-21T16:52:01Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/957",
           "state": "CLOSED",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 3,
-          "deletions": 3,
           "headRefName": "fix/advanced-search",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "fix/advanced-search"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -1137,48 +589,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 4
-          },
-          "reviewThreads": {
-            "totalCount": 1
-          },
-          "reviews": {
-            "totalCount": 1
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "SUCCESS"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "CLEAN",
-          "closingIssuesReferences": {
-            "totalCount": 1
           }
         },
         {
+          "id": "PR_test_960",
           "number": 960,
           "title": "feat: make header smaller",
           "author": {
@@ -1189,64 +609,31 @@
           "createdAt": "2026-09-08T10:28:07Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/960",
           "state": "MERGED",
-          "mergeable": "UNKNOWN",
-          "reviewDecision": null,
-          "additions": 2,
-          "deletions": 3,
           "headRefName": "dlvhdr/small-header",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": null,
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 0
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 1
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "FAILURE"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNKNOWN",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_722",
           "number": 722,
           "title": "Add mouse support: resize preview, click tabs & rows",
           "author": {
@@ -1257,17 +644,14 @@
           "createdAt": "2025-12-29T12:54:42Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/722",
           "state": "OPEN",
-          "mergeable": "CONFLICTING",
-          "reviewDecision": null,
-          "additions": 996,
-          "deletions": 74,
           "headRefName": "feature/mouse-resize-and-tab-click",
           "baseRefName": "main",
-          "headRepository": {
-            "name": "gh-dash"
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
           },
-          "headRef": {
-            "name": "feature/mouse-resize-and-tab-click"
+          "labels": {
+            "nodes": []
           },
           "repository": {
             "name": "gh-dash",
@@ -1275,46 +659,16 @@
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 14
-          },
-          "reviewThreads": {
-            "totalCount": 22
-          },
-          "reviews": {
-            "totalCount": 17
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": null
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "DIRTY",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         },
         {
+          "id": "PR_test_941",
           "number": 941,
           "title": "fix: correct dateFormat schema type",
           "author": {
@@ -1325,59 +679,27 @@
           "createdAt": "2026-07-23T05:05:06Z",
           "url": "https://github.com/dlvhdr/gh-dash/pull/941",
           "state": "CLOSED",
-          "mergeable": "MERGEABLE",
-          "reviewDecision": null,
-          "additions": 2,
-          "deletions": 3,
           "headRefName": "fix/date-format-schema",
           "baseRefName": "main",
-          "headRepository": null,
-          "headRef": null,
+          "isDraft": false,
+          "assignees": {
+            "nodes": []
+          },
+          "labels": {
+            "nodes": []
+          },
           "repository": {
             "name": "gh-dash",
             "owner": {
               "login": "dlvhdr"
             },
             "nameWithOwner": "dlvhdr/gh-dash",
-            "isArchived": false,
-            "branchProtectionRules": {
-              "nodes": []
-            }
+            "isArchived": false
           },
-          "assignees": {
-            "nodes": []
-          },
-          "comments": {
-            "totalCount": 2
-          },
-          "reviewThreads": {
-            "totalCount": 0
-          },
-          "reviews": {
-            "totalCount": 0
-          },
+          "viewerLatestReview": null,
           "reviewRequests": {
-            "totalCount": 0
-          },
-          "isDraft": false,
-          "isInMergeQueue": false,
-          "commits": {
-            "nodes": [
-              {
-                "commit": {
-                  "statusCheckRollup": {
-                    "state": "FAILURE"
-                  }
-                }
-              }
-            ]
-          },
-          "labels": {
+            "totalCount": 0,
             "nodes": []
-          },
-          "mergeStateStatus": "UNSTABLE",
-          "closingIssuesReferences": {
-            "totalCount": 0
           }
         }
       ],
