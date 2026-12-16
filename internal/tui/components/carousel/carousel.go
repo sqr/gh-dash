@@ -26,6 +26,7 @@ type Model struct {
 	showSeparators         bool
 	separator              string
 	styles                 Styles
+	wrapAround             bool
 
 	content string
 	start   int
@@ -108,6 +109,13 @@ func NewModel(opts ...Option) Model {
 func WithItems(items []string) Option {
 	return func(m *Model) {
 		m.SetItems(items)
+	}
+}
+
+// WithWrapAround makes moving past either end select the item at the other end.
+func WithWrapAround(wrap bool) Option {
+	return func(m *Model) {
+		m.wrapAround = wrap
 	}
 }
 
@@ -349,17 +357,28 @@ func (m *Model) SetCursor(n int) {
 	m.UpdateContent()
 }
 
-// MoveLeft moves the selection left by one item..
-// It can not go before the first item.
+// MoveLeft moves the selection left by one item.
+// From the first item it stays put, or goes to the last with wrap-around.
 func (m *Model) MoveLeft() {
-	m.cursor = clamp(m.cursor-1, 0, len(m.items)-1)
-	m.UpdateContent()
+	m.move(-1)
 }
 
-// MoveDown moves the selection right by one item.
-// It can not go after the last row.
+// MoveRight moves the selection right by one item.
+// From the last item it stays put, or goes to the first with wrap-around.
 func (m *Model) MoveRight() {
-	m.cursor = clamp(m.cursor+1, 0, len(m.items)-1)
+	m.move(1)
+}
+
+func (m *Model) move(step int) {
+	n := len(m.items)
+	if n == 0 {
+		return
+	}
+	if m.wrapAround {
+		m.cursor = ((m.cursor+step)%n + n) % n
+	} else {
+		m.cursor = clamp(m.cursor+step, 0, n-1)
+	}
 	m.UpdateContent()
 }
 
