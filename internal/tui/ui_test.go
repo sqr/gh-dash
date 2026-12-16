@@ -2,6 +2,7 @@ package tui
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -141,8 +142,9 @@ func TestSteepPRSidebar(t *testing.T) {
 		Wait("by @sideshowbarker").
 		// user role
 		Wait("contributor").
-		// PR description
-		Wait("GitHub’s Notifications API now has an actual `is_done`").
+		// PR description, with the inline code `is_done` rendered without backticks
+		Wait("GitHub’s Notifications API now has an actual").
+		Wait("is_done").
 		// quit
 		Key("q")
 }
@@ -185,6 +187,48 @@ func mustReadMockResponse(t *testing.T, f string) string {
 	return string(d)
 }
 
+// mockStatusesResponse answers a FetchPullRequestStatuses query with the
+// statuses of the PRs whose ids it asks for, in the order it asks for them.
+func mockStatusesResponse(t *testing.T, body string) string {
+	t.Helper()
+	var req struct {
+		Variables struct {
+			Ids []string `json:"ids"`
+		} `json:"variables"`
+	}
+	if err := json.Unmarshal([]byte(body), &req); err != nil {
+		panic(err)
+	}
+	var all struct {
+		Data struct {
+			Nodes []map[string]any `json:"nodes"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(
+		[]byte(mustReadMockResponse(t, "./testdata/pullRequestStatuses.json")),
+		&all,
+	); err != nil {
+		panic(err)
+	}
+	byId := make(map[string]map[string]any, len(all.Data.Nodes))
+	for _, node := range all.Data.Nodes {
+		byId[node["id"].(string)] = node
+	}
+	nodes := make([]any, 0, len(req.Variables.Ids))
+	for _, id := range req.Variables.Ids {
+		if node, ok := byId[id]; ok {
+			nodes = append(nodes, node)
+		} else {
+			nodes = append(nodes, nil)
+		}
+	}
+	res, err := json.Marshal(map[string]any{"data": map[string]any{"nodes": nodes}})
+	if err != nil {
+		panic(err)
+	}
+	return string(res)
+}
+
 func setMockClient(t *testing.T) {
 	t.Helper()
 	mux := http.NewServeMux()
@@ -195,6 +239,8 @@ func setMockClient(t *testing.T) {
 		case strings.Contains(body, "query SearchPullRequests"):
 			d := mustReadMockResponse(t, "./testdata/searchPullRequests.json")
 			mustWrite(t, w, d)
+		case strings.Contains(body, "query FetchPullRequestStatuses"):
+			mustWrite(t, w, mockStatusesResponse(t, body))
 		case strings.Contains(body, "query FetchEnrichedPullRequest"):
 			d := mustReadMockResponse(t, "./testdata/enrichedPullRequest.json")
 			mustWrite(t, w, d)

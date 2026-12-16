@@ -16,7 +16,7 @@ func TestSmoke(t *testing.T) {
 
 	h := steep.NewExecHarness(t, exec.Command(bin))
 	h.Wait("DASH")
-	h.Wait("donate").Key("q")
+	h.Wait("? help").Key("q")
 	if status := h.ExitStatus(); status != 0 {
 		t.Errorf("exit status = %d", status)
 	}
