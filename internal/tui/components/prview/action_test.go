@@ -166,6 +166,21 @@ func TestUpdateHandlesSidebarTabNavigation(t *testing.T) {
 	})
 }
 
+func TestSidebarTabNavigationWrapsAround(t *testing.T) {
+	t.Run("previous from the first tab goes to the last", func(t *testing.T) {
+		m := newTestModelForAction(t)
+		m, _ = m.Update(tea.KeyPressMsg{Text: "["})
+		require.Equal(t, tabs[len(tabs)-1], m.carousel.SelectedItem())
+	})
+
+	t.Run("next from the last tab goes to the first", func(t *testing.T) {
+		m := newTestModelForAction(t)
+		m.carousel.SetCursor(len(tabs) - 1)
+		m, _ = m.Update(tea.KeyPressMsg{Text: "]"})
+		require.Equal(t, tabs[0], m.carousel.SelectedItem())
+	})
+}
+
 func TestPRActionTypes(t *testing.T) {
 	// Verify all action types are distinct
 	actionTypes := []PRActionType{
