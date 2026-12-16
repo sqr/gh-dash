@@ -398,6 +398,26 @@ func TestRenderCommits(t *testing.T) {
 	}
 }
 
+func TestRenderCommitsShowsThePlaceholderUntilStatusLoads(t *testing.T) {
+	pr := &PullRequest{
+		Ctx: &context.ProgramContext{},
+		Data: &Data{Primary: &data.PullRequestData{
+			Commits: data.LastCommitStatus{TotalCount: 12},
+		}},
+	}
+	if got := ansi.Strip(pr.renderCommits()); got != constants.LoadingPlaceholder {
+		t.Errorf(
+			"commits cell = %q while the status loads, want %q",
+			got,
+			constants.LoadingPlaceholder,
+		)
+	}
+	pr.Data.Primary.StatusLoaded = true
+	if got := ansi.Strip(pr.renderCommits()); got != "12" {
+		t.Errorf("commits cell = %q once loaded, want %q", got, "12")
+	}
+}
+
 func TestRenderConflicts(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -542,7 +562,6 @@ func TestStatusCellsShowPlaceholderUntilStatusLoads(t *testing.T) {
 		"review":        pending.renderReviewStatus,
 		"ci":            pending.renderCiStatus,
 		"conflicts":     pending.renderConflicts,
-		"commits":       pending.renderCommits,
 		"lines":         func() string { return pending.RenderLines(false) },
 	}
 	for name, render := range cells {
