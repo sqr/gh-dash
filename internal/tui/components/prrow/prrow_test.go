@@ -367,20 +367,22 @@ func TestRenderCommits(t *testing.T) {
 		{name: "nil Primary renders the placeholder", data: &Data{}, expected: constants.EmptyCell},
 		{
 			name:     "an unknown count renders the placeholder",
-			data:     &Data{Primary: &data.PullRequestData{}},
+			data:     &Data{Primary: &data.PullRequestData{StatusLoaded: true}},
 			expected: constants.EmptyCell,
 		},
 		{
 			name: "commits render their count",
 			data: &Data{Primary: &data.PullRequestData{
-				Commits: data.LastCommitStatus{TotalCount: 12},
+				StatusLoaded: true,
+				Commits:      data.LastCommitStatus{TotalCount: 12},
 			}},
 			expected: "12",
 		},
 		{
 			name: "large counts are abbreviated",
 			data: &Data{Primary: &data.PullRequestData{
-				Commits: data.LastCommitStatus{TotalCount: 1234},
+				StatusLoaded: true,
+				Commits:      data.LastCommitStatus{TotalCount: 1234},
 			}},
 			expected: "1.2k",
 		},
@@ -540,6 +542,7 @@ func TestStatusCellsShowPlaceholderUntilStatusLoads(t *testing.T) {
 		"review":        pending.renderReviewStatus,
 		"ci":            pending.renderCiStatus,
 		"conflicts":     pending.renderConflicts,
+		"commits":       pending.renderCommits,
 		"lines":         func() string { return pending.RenderLines(false) },
 	}
 	for name, render := range cells {

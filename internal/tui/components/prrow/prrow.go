@@ -85,6 +85,9 @@ func (pr *PullRequest) UnresolvedThreads() int {
 
 // renderCommits renders the number of commits in the PR -- or the empty-cell placeholder, if it isn't known.
 func (pr *PullRequest) renderCommits() string {
+	if pr.statusPending() {
+		return pr.renderPending()
+	}
 	if pr.Data == nil || pr.Data.Primary == nil || pr.Data.Primary.Commits.TotalCount == 0 {
 		return components.RenderEmptyCell(pr.Ctx)
 	}
